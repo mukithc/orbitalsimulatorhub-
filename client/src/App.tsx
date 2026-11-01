@@ -1,3 +1,5 @@
+import { SpaceMathGame } from "./pages/SpaceMathGame";
+import { SpaceRobotResearch } from "./pages/SpaceRobotResearch";
 import { Route, Switch } from "wouter";
 import { NavigationHeader } from "./components/NavigationHeader";
 import { Footer } from "./components/Footer";
@@ -51,6 +53,7 @@ import { SpaceNews } from "./pages/SpaceNews";
 import { NASAForKids } from "./pages/NASAForKids";
 import { SatelliteTutorial } from "./pages/SatelliteTutorial";
 import { SpaceQuiz } from "./pages/SpaceQuiz";
+import { PlatformBlueprint } from "./pages/PlatformBlueprint";
 import { AstronautExplorer } from "./pages/AstronautExplorer";
 import { AstronautProfile } from "./pages/AstronautProfile";
 import { PlanetHub } from "./pages/PlanetHub";
@@ -89,6 +92,7 @@ function App() {
       <main className="container mx-auto px-4 py-6 max-w-7xl flex-1 relative">
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/games/space-math" component={SpaceMathGame} />
           <Route path="/play" component={PlayLearn} />
           <Route path="/simulator" component={Simulator} />
           <Route path="/simulator/swarm" component={SpaceAGISwarmSimulator} />
@@ -103,6 +107,7 @@ function App() {
           <Route path="/guide" component={KidsGuide} />
           <Route path="/astrobot" component={AstroBot} />
           <Route path="/research" component={ResearchHub} />
+          <Route path="/research/autonomous-space-robots" component={SpaceRobotResearch} />
           <Route path="/research/neuro-space" component={NeuroSpaceResearch} />
           <Route path="/research/future-civilization" component={FutureSpaceCivilization} />
           <Route path="/research/next-100-years" component={Next100Years} />
@@ -160,6 +165,7 @@ function App() {
           <Route path="/learn/nasa-for-kids" component={NASAForKids} />
           <Route path="/learn/satellite-tutorial" component={SatelliteTutorial} />
           <Route path="/space-quiz" component={SpaceQuiz} />
+          <Route path="/platform-blueprint" component={PlatformBlueprint} />
           <Route path="/astronauts" component={AstronautExplorer} />
           <Route path="/astronauts/:slug" component={AstronautProfile} />
           <Route path="/planets" component={PlanetHub} />
