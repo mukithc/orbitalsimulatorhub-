@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
 import { EarthVisualization, type SatelliteState } from "../components/EarthVisualization";
 import { AstroBotChat } from "../components/astrobot/AstroBotChat";
+import { OrbitEngineeringNotes } from "../components/OrbitEngineeringNotes";
 import { advanceOrbitalState, createOrbitalState, getOrbitalMetrics, sampleOrbitPath } from "../orbitPhysics";
+import { KEPLER_POSITION_LIMIT_KM, checkAgainstKepler } from "../keplerReference";
+import { getOrbitJobs } from "../orbitalUtils";
 import { EARTH_RADIUS_KM, MU_EARTH_KM3_S2 } from "../../../shared/const";
 import type { CartesianState } from "../../../shared/types";
 
 import { ORACLE_SPEEDS, validOracleAction } from "../../../lib/astrobot/oracleAgent";
 
-type PresetId = "leo" | "geo" | "elliptical" | "escape";
+type PresetId = "leo" | "iss" | "meo" | "gps" | "geo" | "heo" | "elliptical" | "escape";
 type Vector = [number, number, number];
 
 interface MissionState {
   cartesian: CartesianState;
+  reference: CartesianState;
   elapsedSeconds: number;
   trail: Vector[];
   orbitPath: Vector[];
@@ -28,17 +32,25 @@ function toScenePoint(state: CartesianState): Vector {
   return [state.x / EARTH_RADIUS_KM, state.y / EARTH_RADIUS_KM, state.z / EARTH_RADIUS_KM];
 }
 
-function createMissionState(altitudeKm: number, speedKmS: number): MissionState {
-  const cartesian = createOrbitalState(altitudeKm, speedKmS);
+function incline(v: Vector, inclinationDeg: number): Vector {
+  const i = inclinationDeg * Math.PI / 180;
+  return [v[0], v[1] * Math.cos(i) - v[2] * Math.sin(i), v[1] * Math.sin(i) + v[2] * Math.cos(i)];
+}
+
+function createMissionState(altitudeKm: number, speedKmS: number, inclinationDeg = 0): MissionState {
+  const base = createOrbitalState(altitudeKm, speedKmS);
+  const velocity = incline([base.vx, base.vy, base.vz], inclinationDeg);
+  const cartesian = { ...base, vx: velocity[0], vy: velocity[1], vz: velocity[2] };
   return {
     cartesian,
+    reference: { ...cartesian },
     elapsedSeconds: 0,
     trail: [toScenePoint(cartesian)],
-    orbitPath: sampleOrbitPath(cartesian).map((point) => [
+    orbitPath: sampleOrbitPath(base).map((point) => incline([
       point[0] / EARTH_RADIUS_KM,
       point[1] / EARTH_RADIUS_KM,
       point[2] / EARTH_RADIUS_KM,
-    ]),
+    ], inclinationDeg)),
     impacted: false,
   };
 }
@@ -61,13 +73,20 @@ function formatPeriod(periodSeconds: number | null): string {
   return hours > 0 ? `${hours} h ${String(minutes).padStart(2, "0")} min` : `${minutes} min`;
 }
 
+function presetInclination(preset: PresetId): number {
+  if (preset === "iss") return 51.6;
+  if (preset === "gps") return 55;
+  if (preset === "heo") return 63.4;
+  return 0;
+}
+
 function presetValues(preset: PresetId): { altitudeKm: number; speedKmS: number } {
-  const altitudeKm = preset === "geo" ? 35786 : 400;
+  const altitudeKm = preset === "geo" ? 35786 : preset === "meo" || preset === "gps" ? 20200 : preset === "heo" ? 500 : 400;
   const radius = EARTH_RADIUS_KM + altitudeKm;
   const circularSpeed = Math.sqrt(MU_EARTH_KM3_S2 / radius);
-
-  if (preset === "elliptical") {
-    const apogeeRadius = EARTH_RADIUS_KM + 20000;
+  if (preset === "elliptical" || preset === "heo") {
+    const apogeeAltitude = preset === "heo" ? 40000 : 20000;
+    const apogeeRadius = EARTH_RADIUS_KM + apogeeAltitude;
     const semiMajorAxis = (radius + apogeeRadius) / 2;
     return { altitudeKm, speedKmS: Math.sqrt(MU_EARTH_KM3_S2 * (2 / radius - 1 / semiMajorAxis)) };
   }
@@ -79,7 +98,9 @@ function presetValues(preset: PresetId): { altitudeKm: number; speedKmS: number 
 
 export function OrbitMissionControl() {
   const [altitudeKm, setAltitudeKm] = useState(INITIAL_ALTITUDE_KM);
+  const [inclinationDeg, setInclinationDeg] = useState(0);
   const [speedKmS, setSpeedKmS] = useState(INITIAL_SPEED_KM_S);
+  const [followCraft, setFollowCraft] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<PresetId | "custom">("leo");
   const [speedIndex, setSpeedIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -87,7 +108,9 @@ export function OrbitMissionControl() {
   const [showGravity, setShowGravity] = useState(false);
   const [simulation, setSimulation] = useState(() => createMissionState(INITIAL_ALTITUDE_KM, INITIAL_SPEED_KM_S));
   const [comparison, setComparison] = useState<Array<{ name: string; mission: MissionState }>>([]);
+  const [history, setHistory] = useState<Array<{ t: number; alt: number; speed: number }>>([]);
   const metrics = getOrbitalMetrics(simulation.cartesian);
+  const keplerCheck = checkAgainstKepler(simulation.reference, simulation.cartesian, simulation.elapsedSeconds);
 
   useEffect(() => {
     if (!playing || simulation.impacted) return;
@@ -119,30 +142,47 @@ export function OrbitMissionControl() {
     if (simulation.impacted) setPlaying(false);
   }, [simulation.impacted]);
 
-  function resetSimulation(nextAltitude = altitudeKm, nextSpeed = speedKmS) {
+  useEffect(() => {
+    setHistory((current) => {
+      const last = current[current.length - 1];
+      if (last && last.t === simulation.elapsedSeconds) return current;
+      if (simulation.elapsedSeconds === 0) return [{ t: 0, alt: metrics.altitudeKm, speed: metrics.speedKmS }];
+      return [...current.slice(-60), { t: simulation.elapsedSeconds, alt: metrics.altitudeKm, speed: metrics.speedKmS }];
+    });
+  }, [simulation.elapsedSeconds, metrics.altitudeKm, metrics.speedKmS]);
+
+  function resetSimulation(nextAltitude = altitudeKm, nextSpeed = speedKmS, nextInclination = inclinationDeg) {
     setPlaying(false);
     setComparison([]);
-    setSimulation(createMissionState(nextAltitude, nextSpeed));
+    setSimulation(createMissionState(nextAltitude, nextSpeed, nextInclination));
   }
 
   function loadPreset(preset: PresetId) {
     const values = presetValues(preset);
+    const inclination = presetInclination(preset);
     setSelectedPreset(preset);
     setAltitudeKm(values.altitudeKm);
+    setInclinationDeg(inclination);
     setSpeedKmS(values.speedKmS);
-    resetSimulation(values.altitudeKm, values.speedKmS);
+    resetSimulation(values.altitudeKm, values.speedKmS, inclination);
   }
 
   function updateAltitude(value: number) {
     setAltitudeKm(value);
     setSelectedPreset("custom");
-    resetSimulation(value, speedKmS);
+    resetSimulation(value, speedKmS, inclinationDeg);
   }
 
   function updateSpeed(value: number) {
     setSpeedKmS(value);
     setSelectedPreset("custom");
-    resetSimulation(altitudeKm, value);
+    resetSimulation(altitudeKm, value, inclinationDeg);
+  }
+
+  function updateInclination(value: number) {
+    setInclinationDeg(value);
+    setSelectedPreset("custom");
+    resetSimulation(altitudeKm, speedKmS, value);
   }
 
   function stepOnce() {
@@ -178,13 +218,14 @@ export function OrbitMissionControl() {
     const rotate = (v: Vector): Vector => [v[0], v[1] * Math.cos(inclination) - v[2] * Math.sin(inclination), v[1] * Math.sin(inclination) + v[2] * Math.cos(inclination)];
     const velocity = rotate([mission.cartesian.vx, mission.cartesian.vy, mission.cartesian.vz]);
     mission.cartesian = { ...mission.cartesian, vx: velocity[0], vy: velocity[1], vz: velocity[2] };
+    mission.reference = { ...mission.cartesian };
     mission.orbitPath = mission.orbitPath.map(rotate);
     setComparison(current => [...current.slice(-5), { name: action.payload.name as string, mission }]);
   }
 
   const satellite: SatelliteState = {
     id: "mission-satellite",
-    name: "Mission vehicle",
+    name: "Orbit Bench craft",
     color: "#58ddff",
     position: toScenePoint(simulation.cartesian),
     trail: simulation.trail,
@@ -197,9 +238,9 @@ export function OrbitMissionControl() {
       <div className="mx-auto max-w-[1680px]">
         <header className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
           <div>
-            <p className="mb-1 font-mono-tech text-[10px] tracking-[0.18em] text-cyan-300">ORBITAL SIMULATOR HUB / EARTH MISSION</p>
-            <h1 className="text-2xl font-semibold text-white sm:text-3xl">Orbital mission control</h1>
-            <p className="mt-1 max-w-2xl text-sm text-slate-400">Set a launch state and see how velocity and gravity shape the path around Earth.</p>
+            <p className="mb-1 font-mono-tech text-[10px] tracking-[0.18em] text-cyan-300">ORBITAL SIMULATOR HUB</p>
+            <h1 className="text-2xl font-semibold text-white sm:text-3xl">Orbit Bench</h1>
+            <p className="mt-1 max-w-2xl text-sm text-slate-400">Fly a two-body Earth orbit. RK4 draws the path. A separate Kepler solution checks it.</p>
           </div>
           <div className="flex items-center gap-2 pb-1 font-mono-tech text-[11px] text-slate-300" role="status">
             <span className={`h-2 w-2 rounded-full ${simulation.impacted ? "bg-orange-400" : playing ? "animate-pulse bg-emerald-400" : "bg-cyan-400"}`} />
@@ -210,16 +251,21 @@ export function OrbitMissionControl() {
         <div className="grid items-start gap-3 xl:grid-cols-[250px_minmax(0,1fr)_260px]">
           <aside className="orbit-panel p-4" aria-label="Mission controls">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-mono-tech text-xs tracking-[0.12em] text-slate-200">MISSION SETUP</h2>
+              <h2 className="font-mono-tech text-xs tracking-[0.12em] text-slate-200">BENCH SETUP</h2>
               <span className="text-[10px] text-slate-500">TWO-BODY MODEL</span>
             </div>
+            <p className="mb-3 text-[11px] leading-snug text-slate-400">Set altitude, speed, and inclination. The period updates from those three. It is not typed in.</p>
 
             <fieldset>
               <legend className="mb-2 text-xs font-semibold text-slate-300">Orbit presets</legend>
               <div className="grid grid-cols-2 gap-1.5">
                 {([
-                  ["leo", "Low Earth", "400 km"],
+                  ["leo", "Low Earth", "400 km circular"],
+                  ["iss", "ISS-like", "400 km, equatorial"],
+                  ["meo", "MEO", "20,200 km"],
+                  ["gps", "GPS-like", "20,200 km circular"],
                   ["geo", "Geostationary", "35,786 km"],
+                  ["heo", "HEO", "500 × 40,000 km"],
                   ["elliptical", "Elliptical", "400 × 20,000 km"],
                   ["escape", "Escape", "Open path"],
                 ] as const).map(([id, label, detail]) => (
@@ -256,6 +302,13 @@ export function OrbitMissionControl() {
                 <input id="tangential-velocity" type="range" min="0" max="12.5" step="0.01" value={speedKmS} onChange={(event) => updateSpeed(Number(event.target.value))} className="mission-range" />
                 <div className="mt-1 flex justify-between text-[10px] text-slate-500"><span>0 km/s</span><span>12.5 km/s</span></div>
               </div>
+              <div>
+                <div className="mb-1 flex items-baseline justify-between gap-2">
+                  <label htmlFor="inclination" className="text-xs font-semibold text-slate-300">Inclination</label>
+                  <output htmlFor="inclination" className="font-mono-tech text-xs text-cyan-200">{inclinationDeg.toFixed(1)}°</output>
+                </div>
+                <input id="inclination" type="range" min="0" max="90" step="0.1" value={inclinationDeg} onChange={(event) => updateInclination(Number(event.target.value))} className="mission-range" />
+              </div>
 
               <div>
                 <div className="mb-1 flex items-baseline justify-between gap-2">
@@ -275,6 +328,10 @@ export function OrbitMissionControl() {
                 <span className="mission-legend-dot bg-cyan-300" /> Velocity vector
               </label>
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input type="checkbox" checked={followCraft} onChange={(event) => setFollowCraft(event.target.checked)} className="accent-cyan-300" />
+                <span>Follow spacecraft</span>
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
                 <input type="checkbox" checked={showGravity} onChange={(event) => setShowGravity(event.target.checked)} className="accent-orange-300" />
                 <span className="mission-legend-dot bg-orange-300" /> Gravity vector
               </label>
@@ -291,12 +348,13 @@ export function OrbitMissionControl() {
             <p className="mt-2 text-center font-mono-tech text-[10px] text-slate-500">STEP +{STEP_SECONDS} SIMULATION SECONDS</p>
           </aside>
 
-          <section className="min-w-0" aria-label="Orbital simulation view">
+          <section className="min-w-0" aria-label="Orbit Bench view">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] text-slate-400">
               <span>EARTH-CENTERED INERTIAL FRAME</span>
               <span>KM · KM/S · S</span>
             </div>
             <EarthVisualization
+              follow={followCraft ? satellite.position : null}
               satellites={[satellite, ...comparison.map((item, index): SatelliteState => ({
                 id: `oracle-${index}`, name: item.name, color: ["#34d399", "#fbbf24", "#c084fc"][index % 3],
                 position: toScenePoint(item.mission.cartesian), trail: item.mission.trail,
@@ -324,6 +382,7 @@ export function OrbitMissionControl() {
             <div className="mb-4 border-l-2 border-cyan-300 pl-3">
               <p className="text-[10px] uppercase tracking-[0.12em] text-slate-500">Current orbit</p>
               <p className="mt-1 text-sm font-semibold text-white">{metrics.orbitType === "escape" ? "Escape trajectory" : metrics.orbitType === "parabolic" ? "Parabolic trajectory" : metrics.eccentricity < 0.02 ? "Near-circular orbit" : "Elliptical orbit"}</p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-400">{getOrbitJobs(metrics.altitudeKm).label}</p>
             </div>
             <dl className="space-y-0">
               <div className="mission-metric-row">
@@ -343,12 +402,48 @@ export function OrbitMissionControl() {
                 <dd>{metrics.specificEnergyKm2S2.toFixed(3)} <small>km²/s²</small></dd>
               </div>
               <div className="mission-metric-row">
+                <dt>Inclination</dt>
+                <dd>{inclinationDeg.toFixed(1)}°</dd>
+              </div>
+              <div className="mission-metric-row">
+                <dt>Perigee / apogee</dt>
+                <dd className="text-sm">{(() => {
+                  if (metrics.orbitType !== "elliptic") return "Open path";
+                  const semiMajor = -MU_EARTH_KM3_S2 / (2 * metrics.specificEnergyKm2S2);
+                  const perigee = semiMajor * (1 - metrics.eccentricity) - EARTH_RADIUS_KM;
+                  const apogee = semiMajor * (1 + metrics.eccentricity) - EARTH_RADIUS_KM;
+                  return `${perigee.toFixed(0)} / ${apogee.toFixed(0)} km`;
+                })()}</dd>
+              </div>
+              <div className="mission-metric-row">
+                <dt>Position</dt>
+                <dd className="text-[11px]">{simulation.cartesian.x.toFixed(0)}, {simulation.cartesian.y.toFixed(0)}, {simulation.cartesian.z.toFixed(0)} km</dd>
+              </div>
+              <div className="mission-metric-row">
+                <dt>Velocity</dt>
+                <dd className="text-[11px]">{simulation.cartesian.vx.toFixed(3)}, {simulation.cartesian.vy.toFixed(3)}, {simulation.cartesian.vz.toFixed(3)} km/s</dd>
+              </div>
+              <div className="mission-metric-row">
                 <dt>Orbital period</dt>
                 <dd className="text-sm">{formatPeriod(metrics.periodSeconds)}</dd>
               </div>
               <div className="mission-metric-row">
                 <dt>Elapsed time</dt>
                 <dd className="font-mono-tech text-sm">{formatDuration(simulation.elapsedSeconds)}</dd>
+              </div>
+              <div className="mission-metric-row">
+                <dt>Integrator</dt>
+                <dd className="text-sm">RK4, substep ≤ 5 s</dd>
+              </div>
+              <div className="mission-metric-row">
+                <dt>Kepler mismatch</dt>
+                <dd className={`text-sm ${keplerCheck.applicable ? (keplerCheck.withinLimit ? "text-emerald-200" : "text-orange-200") : "text-slate-400"}`}>
+                  {keplerCheck.positionErrorKm === null ? "Not an ellipse" : `${keplerCheck.positionErrorKm < 0.01 ? keplerCheck.positionErrorKm.toFixed(4) : keplerCheck.positionErrorKm.toFixed(2)} km`}
+                </dd>
+              </div>
+              <div className="mission-metric-row">
+                <dt>Energy drift</dt>
+                <dd className="text-sm">{keplerCheck.energyDriftKm2S2 === null ? "—" : keplerCheck.energyDriftKm2S2.toExponential(2)} <small>km²/s²</small></dd>
               </div>
             </dl>
 
@@ -360,8 +455,24 @@ export function OrbitMissionControl() {
               </span>
             </div>
             <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-              Negative energy means Earth-bound. Non-negative energy means the spacecraft can escape. Period is shown only for bound orbits.
+              {keplerCheck.applicable
+                ? `${keplerCheck.withinLimit ? "Pass" : "Fail"}: position stays within ${KEPLER_POSITION_LIMIT_KM} km of a Kepler orbit that never runs the RK4 stepper. ${keplerCheck.note}`
+                : keplerCheck.note}
+              {" "}ISS and GPS presets are classroom two-body stand-ins, not live ephemerides.
             </p>
+            <svg role="img" aria-label="Altitude versus simulation time" viewBox="0 0 240 72" className="mt-3 h-16 w-full rounded bg-black/40">
+              <polyline fill="none" stroke="#67e8f9" strokeWidth="1.5" points={history.map((point, i) => {
+                const min = Math.min(...history.map((item) => item.alt));
+                const max = Math.max(...history.map((item) => item.alt));
+                const y = 64 - ((point.alt - min) / (max - min || 1)) * 56;
+                return `${(i / Math.max(history.length - 1, 1)) * 232 + 4},${y}`;
+              }).join(" ")} />
+            </svg>
+            <p className="mt-1 text-[10px] text-slate-500">Altitude versus time, from the RK4 state.</p>
+            <details className="mt-3 text-[11px] leading-5 text-slate-400">
+              <summary className="cursor-pointer text-slate-200">Why this path is an orbit</summary>
+              <p className="mt-2">A satellite falls toward Earth, but its sideways speed carries it past the surface. Circular speed is √(μ/r). Period is 2π√(a³/μ). Raise eccentricity and the path stretches between perigee and apogee. GEO matches one sidereal day. Drag, J2, and third bodies are off.</p>
+            </details>
           </aside>
         </div>
         <footer className="mt-4 border-t border-white/10 pt-3 text-[10px] leading-relaxed text-slate-500">
@@ -371,9 +482,9 @@ export function OrbitMissionControl() {
         <section className="mt-6 border-t border-white/10 pt-5" aria-labelledby="orbit-astrobot-title">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="font-mono-tech text-[10px] tracking-[0.16em] text-cyan-300">MISSION INTELLIGENCE</p>
-              <h2 id="orbit-astrobot-title" className="mt-1 text-xl font-semibold text-white">ORACLE // Orbital Reasoning And Control Engine</h2>
-              <p className="mt-1 max-w-2xl text-sm text-slate-400">Ask about the current trajectory, orbital mechanics, or the forces acting on your spacecraft.</p>
+              <p className="font-mono-tech text-[10px] tracking-[0.16em] text-cyan-300">ORBIT BENCH</p>
+              <h2 id="orbit-astrobot-title" className="mt-1 text-xl font-semibold text-white">Grok on the bench</h2>
+              <p className="mt-1 max-w-2xl text-sm text-slate-400">Ask Grok to load a LEO, MEO, or GEO case. The bench applies only orbits the local engine accepts.</p>
             </div>
             <span className="font-mono-tech text-[10px] text-slate-500">ANSWER · REVIEW · REFINE</span>
           </div>
@@ -384,9 +495,10 @@ export function OrbitMissionControl() {
           <AstroBotChat
             onAction={applyOracleAction}
             className="orbit-astrobot-chat"
-            pageContext={`Orbital Simulator Hub live mission. Current altitude: ${metrics.altitudeKm.toFixed(1)} km. Speed: ${metrics.speedKmS.toFixed(3)} km/s. Specific energy: ${metrics.specificEnergyKm2S2.toFixed(3)} km^2/s^2 (${metrics.orbitType}). Orbital period: ${formatPeriod(metrics.periodSeconds)}. Elapsed simulation time: ${formatDuration(simulation.elapsedSeconds)}. The simulation uses an ideal two-body Earth model.`}
+            pageContext={`Orbit Bench live case. Current altitude: ${metrics.altitudeKm.toFixed(1)} km. Speed: ${metrics.speedKmS.toFixed(3)} km/s. Specific energy: ${metrics.specificEnergyKm2S2.toFixed(3)} km^2/s^2 (${metrics.orbitType}). Orbital period: ${formatPeriod(metrics.periodSeconds)}. Elapsed simulation time: ${formatDuration(simulation.elapsedSeconds)}. Ideal two-body Earth model. Kepler check limit ${KEPLER_POSITION_LIMIT_KM} km.`}
           />
         </section>
+        <OrbitEngineeringNotes />
       </div>
     </div>
   );

@@ -44,6 +44,15 @@ while ((match = postRegex.exec(blogPostsContent)) !== null) {
   posts.push({ slug, title, excerpt, category, date, tags });
 }
 
+const THIN = "beauty and complexity of physics at work in the cosmos";
+const substantial = posts.filter((post) => {
+  const start = blogPostsContent.indexOf(`slug: "${post.slug}"`);
+  if (start < 0) return true;
+  const next = blogPostsContent.indexOf("slug:", start + 10);
+  return !blogPostsContent.slice(start, next === -1 ? undefined : next).includes(THIN);
+});
+posts.length = 0;
+posts.push(...substantial);
 posts.sort((a, b) => b.date.localeCompare(a.date));
 
 const siteUrl = "https://www.orbitalsimulatorhub.com";

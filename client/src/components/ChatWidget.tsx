@@ -61,7 +61,7 @@ export function ChatWidget() {
       setMessages((m) => [...m, { role: "assistant", content: data.reply || "" }]);
     } catch {
       setError("Failed to connect. Check your API key in Vercel.");
-      setMessages((m) => [...m, { role: "assistant", content: "Could not reach the AI. Add OPENAI_API_KEY in Vercel Environment Variables." }]);
+      setMessages((m) => [...m, { role: "assistant", content: "Could not reach Grok. Add XAI_API_KEY on the server." }]);
     } finally {
       setLoading(false);
     }

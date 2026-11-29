@@ -3,7 +3,7 @@ import { Link } from "wouter";
 
 const LAB_QUICK_START = [
   { href: "/research/space-agi-explanation", icon: "📖", title: "Explanation", desc: "Math Explained tab — plain English, examples for teens & college" },
-  { href: "/research/space-agi-math", icon: "📐", title: "Learn the Math (Full)", desc: "Optimal control, MPC, LQR, Pontryagin — graduate level" },
+  { href: "/research/math-history#space-agi-math", icon: "📐", title: "Learn the Math (Full)", desc: "Optimal control, MPC, LQR, Pontryagin — graduate level" },
   { href: "/simulator", icon: "🛰", title: "Orbit & Swarm Simulators", desc: "3D orbits, swarm AI collision avoidance" },
   { href: "/calculators", icon: "🧮", title: "Use Calculators", desc: "Hohmann, collision P, Mars delay" },
 ];
@@ -152,7 +152,7 @@ export function SpaceAGIEngineeringLab() {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/research/space-agi-math"><a className="px-3 py-1.5 rounded-lg text-sm font-medium" style={{ background: "var(--accent-gold)", color: "#0f172a" }}>Space-AGI Mathematics →</a></Link>
+          <Link href="/research/math-history#space-agi-math"><a className="px-3 py-1.5 rounded-lg text-sm font-medium" style={{ background: "var(--accent-gold)", color: "#0f172a" }}>Space-AGI Mathematics →</a></Link>
           <Link href="/formulas-library"><a className="px-3 py-1.5 rounded-lg text-sm font-medium" style={{ background: "var(--accent-gold)", color: "#0f172a" }}>Formulas Library →</a></Link>
           <Link href="/calculators"><a className="px-3 py-1.5 rounded-lg text-sm font-medium" style={{ background: "var(--accent-gold)", color: "#0f172a" }}>Calculators →</a></Link>
           <Link href="/simulator"><a className="px-3 py-1.5 rounded-lg text-sm font-medium border-2" style={{ borderColor: "var(--accent-gold)", color: "var(--text-primary)" }}>3D Simulator →</a></Link>
@@ -238,7 +238,7 @@ export function SpaceAGIEngineeringLab() {
             <li><Link href="/formulas-library"><a className="text-[var(--accent-cyan)] hover:underline">Formulas library</a></Link> — orbital mechanics</li>
             <li><Link href="/research/neuro-space"><a className="text-[var(--accent-cyan)] hover:underline">Neuro-Space</a></Link> — relativistic aerospace</li>
             <li><Link href="/research/space-agi-roadmap"><a className="text-[var(--accent-cyan)] hover:underline">Space-AGI Roadmap</a></Link> — 2025–2060+ vision</li>
-            <li><Link href="/research/space-agi-math"><a className="text-[var(--accent-cyan)] hover:underline">Space-AGI Mathematics</a></Link> — optimal control, MPC, LQR, Space-AGI framework</li>
+            <li><Link href="/research/math-history#space-agi-math"><a className="text-[var(--accent-cyan)] hover:underline">Space-AGI Mathematics</a></Link> — optimal control, MPC, LQR, Space-AGI framework</li>
           </ul>
         </section>
       )}

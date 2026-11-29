@@ -6,6 +6,7 @@ import { SimulatorCanvas } from "../components/qsagi/SimulatorCanvas";
 import { SpacetimeLens3D } from "../components/qsagi/SpacetimeLens3D";
 import { SafetyDashboard } from "../components/qsagi/SafetyDashboard";
 import { RunLog } from "../components/qsagi/RunLog";
+import { SimulatorNotes } from "../components/SimulatorNotes";
 import { ComparePanel } from "../components/qsagi/ComparePanel";
 import type { CompareResult, SimParams, SimRun } from "../lib/qsagi/types";
 
@@ -86,6 +87,7 @@ export function QuantumSpaceAGISimulator() {
           <ComparePanel compare={compare} />
         </div>
       </div>
+      <SimulatorNotes id="qsagi" />
     </main>
   );
 }

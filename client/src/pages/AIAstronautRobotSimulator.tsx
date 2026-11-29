@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { RobotSimulationScene } from "../components/RobotSimulationScene";
+import { SimulatorNotes } from "../components/SimulatorNotes";
 
 const ROBOT_TYPES = [
   { id: "humanoid", label: "Humanoid", icon: "🤖", desc: "Bipedal, human-like. ISS, Moon, Mars." },
@@ -442,6 +443,7 @@ export function AIAstronautRobotSimulator() {
             </Link>
           </div>
         </section>
+        <SimulatorNotes id="robot" />
       </div>
     </div>
   );

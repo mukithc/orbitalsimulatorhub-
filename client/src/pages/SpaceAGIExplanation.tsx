@@ -16,7 +16,7 @@ function MathExplainedTab() {
           The same math NASA uses for spacecraft — but in plain English, with real examples. Perfect for high schoolers, college freshmen, or anyone curious.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/research/space-agi-math">
+          <Link href="/research/math-history#space-agi-math">
             <a className="text-sm px-3 py-1.5 rounded-lg border-2" style={{ borderColor: "var(--accent-cyan)", color: "var(--text-primary)" }}>
               📐 See the full math (graduate level)
             </a>
@@ -147,7 +147,7 @@ function MathExplainedTab() {
           <li><strong>Safety-constrained</strong> — J_safe with κ/Φ barrier. Never enter danger zones.</li>
         </ul>
         <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-          Ready for the full notation? <Link href="/research/space-agi-math"><a className="text-[var(--accent-cyan)] hover:underline">Space-AGI Mathematics</a></Link> (graduate level). Or try the <Link href="/simulator"><a className="text-[var(--accent-gold)] hover:underline">Orbit & Swarm Simulators</a></Link>.
+          Ready for the full notation? <Link href="/research/math-history#space-agi-math"><a className="text-[var(--accent-cyan)] hover:underline">Space-AGI Mathematics</a></Link> (graduate level). Or try the <Link href="/simulator"><a className="text-[var(--accent-gold)] hover:underline">Orbit & Swarm Simulators</a></Link>.
         </p>
       </section>
     </div>
@@ -176,7 +176,7 @@ function OverviewTab() {
         <Link href="/research/space-agi-roadmap">
           <a className="px-4 py-2 rounded-lg font-medium" style={{ background: "var(--accent-gold)", color: "#0f172a" }}>Roadmap</a>
         </Link>
-        <Link href="/research/space-agi-math">
+        <Link href="/research/math-history#space-agi-math">
           <a className="px-4 py-2 rounded-lg font-medium border-2" style={{ borderColor: "var(--accent-cyan)", color: "var(--text-primary)" }}>Full Mathematics</a>
         </Link>
       </div>
@@ -222,7 +222,7 @@ export function SpaceAGIExplanation() {
         <Link href="/research/space-agi-lab">
           <a className="px-4 py-2 rounded-lg font-medium" style={{ background: "var(--accent-cyan)", color: "#0f172a" }}>← Space-AGI Engineering Lab</a>
         </Link>
-        <Link href="/research/space-agi-math">
+        <Link href="/research/math-history#space-agi-math">
           <a className="px-4 py-2 rounded-lg font-medium" style={{ background: "var(--accent-gold)", color: "#0f172a" }}>Full Mathematics →</a>
         </Link>
         <Link href="/calculators">

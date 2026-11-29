@@ -1,6 +1,6 @@
 import type { SatelliteState } from "./EarthVisualization";
 import { getOrbitalElementsFromState } from "../orbitalClient";
-import { getOrbitalPeriodMinutes, getSpeedKmS, getPerigeeApogeeKm } from "../orbitalUtils";
+import { getOrbitalPeriodMinutes, getSpeedKmS, getPerigeeApogeeKm, getOrbitJobs, type OrbitJob } from "../orbitalUtils";
 import type { OrbitalElements } from "../../../shared/types";
 
 const EARTH_RADIUS_KM = 6371;
@@ -11,12 +11,13 @@ interface SimulatorInfoPanelProps {
   speedMultiplier: number;
 }
 
-function getRealWorldLike(altitudeKm: number): string {
-  if (Number.isNaN(altitudeKm) || altitudeKm < 0) return "Custom orbit";
-  if (altitudeKm >= 200 && altitudeKm <= 800) return "Like the ISS (Low Earth Orbit)";
-  if (altitudeKm >= 15000 && altitudeKm <= 25000) return "Like GPS satellites (Medium Earth Orbit)";
-  if (altitudeKm >= 30000 && altitudeKm <= 40000) return "Like weather & TV satellites (Geostationary)";
-  return "Custom orbit";
+function JobNotes({ job }: { job: OrbitJob }) {
+  return (
+    <div className="space-y-1 text-xs text-slate-600">
+      <p><span className="font-semibold text-slate-800">Satellite communication. </span>{job.communication}</p>
+      <p><span className="font-semibold text-slate-800">Climate monitoring. </span>{job.climate}</p>
+    </div>
+  );
 }
 
 export function SimulatorInfoPanel({
@@ -30,13 +31,13 @@ export function SimulatorInfoPanel({
         <h3 className="text-xs font-mono-tech text-slate-500 uppercase tracking-wide mb-2">Orbit info</h3>
         <p className="font-medium text-slate-700">No satellite yet</p>
         <p className="text-slate-600 mt-1">
-          Add one using the <strong>presets</strong> (LEO, MEO, GEO) in the form on the right, or enter your own numbers and click &quot;Add satellite.&quot; Once a satellite is added, this panel will show its height, orbital period, and speed.
+          Add one using the <strong>presets</strong> (LEO, MEO, GEO) in the form on the right, or enter your own numbers and click &quot;Add satellite.&quot; The panel then shows height, period, and speed, and why that altitude is used for communications or climate monitoring.
         </p>
       </div>
     );
   }
 
-  type Row = { name: string; altitudeKm: number; periodMin: number; speedKmS: number; perigeeKm: number; apogeeKm: number; realWorldLike: string };
+  type Row = { name: string; altitudeKm: number; periodMin: number; speedKmS: number; perigeeKm: number; apogeeKm: number; job: OrbitJob };
   const rows: Row[] = [];
   for (const sat of satellites) {
     const cart = sat?.lastCartesian;
@@ -59,7 +60,7 @@ export function SimulatorInfoPanel({
       speedKmS: getSpeedKmS(cart),
       perigeeKm,
       apogeeKm,
-      realWorldLike: getRealWorldLike(altitudeKm),
+      job: getOrbitJobs(altitudeKm),
     });
   }
 
@@ -99,7 +100,15 @@ export function SimulatorInfoPanel({
             </tbody>
           </table>
         </div>
-        <p className="text-slate-500 text-xs pt-1 border-t border-slate-200">
+        <div className="space-y-2 pt-1 border-t border-slate-200">
+          {rows.map((row, i) => (
+            <div key={satellites[i]?.id ?? i}>
+              <p className="text-xs font-medium text-[var(--accent-cyan)]">{row.name}: {row.job.label}</p>
+              <JobNotes job={row.job} />
+            </div>
+          ))}
+        </div>
+        <p className="text-slate-500 text-xs">
           At {speedMultiplier}x speed, each step = {stepSeconds * speedMultiplier} seconds of simulation time.
         </p>
       </div>
@@ -120,7 +129,8 @@ export function SimulatorInfoPanel({
     <div className="mt-2 rounded-lg border-2 border-[var(--accent-cyan)]/50 bg-white/90 p-4 text-sm space-y-3">
       <h3 className="text-xs font-mono-tech text-slate-500 uppercase tracking-wide">Orbit info</h3>
       <p className="font-bold text-slate-900">{sat?.name ?? "Satellite"}</p>
-      <p className="text-[var(--accent-cyan)] font-medium">{row.realWorldLike}</p>
+      <p className="text-[var(--accent-cyan)] font-medium">{row.job.label}</p>
+      <JobNotes job={row.job} />
       <dl className="text-slate-700 space-y-2">
         <div>
           <dt className="font-semibold" title="Average distance from Earth's surface. Higher orbits take longer to complete one lap.">Height above Earth: {altStr}</dt>

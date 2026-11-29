@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Sphere, Line } from "@react-three/drei";
+import { Html, OrbitControls, Sphere, Line } from "@react-three/drei";
 import * as THREE from "three";
 import "./EarthVisualization.css";
 
@@ -65,6 +65,17 @@ function createEarthTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
+}
+
+function FollowCamera({ target }: { target: [number, number, number] | null }) {
+  const { camera } = useThree();
+  useFrame(() => {
+    if (!target) return;
+    const goal = new THREE.Vector3(target[0] + 1.4, target[1] + 0.7, target[2] + 1.4);
+    camera.position.lerp(goal, 0.08);
+    camera.lookAt(target[0], target[1], target[2]);
+  });
+  return null;
 }
 
 function Nebula({ animated }: { animated: boolean }) {
@@ -156,22 +167,31 @@ function EarthGrid() {
 function SatelliteMesh({
   position,
   color,
+  name,
 }: {
   position: [number, number, number];
   color: string;
+  name: string;
 }) {
-  const scale = 0.02;
-  // Memoize color conversion to ensure proper updates
   const threeColor = useMemo(() => new THREE.Color(color), [color]);
   return (
-    <mesh position={position}>
-      <boxGeometry args={[scale * 3, scale, scale * 1.4]} />
-      <meshStandardMaterial 
-        color={threeColor} 
-        emissive={threeColor} 
-        emissiveIntensity={1.5}
-      />
-    </mesh>
+    <group position={position}>
+      <mesh>
+        <boxGeometry args={[0.045, 0.028, 0.028]} />
+        <meshStandardMaterial color="#e8eef7" emissive={threeColor} emissiveIntensity={0.35} metalness={0.4} roughness={0.35} />
+      </mesh>
+      <mesh position={[0.07, 0, 0]}>
+        <boxGeometry args={[0.09, 0.004, 0.04]} />
+        <meshStandardMaterial color="#1d4ed8" emissive="#38bdf8" emissiveIntensity={0.4} />
+      </mesh>
+      <mesh position={[-0.07, 0, 0]}>
+        <boxGeometry args={[0.09, 0.004, 0.04]} />
+        <meshStandardMaterial color="#1d4ed8" emissive="#38bdf8" emissiveIntensity={0.4} />
+      </mesh>
+      <Html position={[0.08, 0.08, 0]} center distanceFactor={8} style={{ pointerEvents: "none" }}>
+        <span style={{ color: "#d7f7ff", font: "600 12px ui-sans-serif, system-ui", textShadow: "0 1px 6px #000", whiteSpace: "nowrap" }}>{name}</span>
+      </Html>
+    </group>
   );
 }
 
@@ -183,10 +203,10 @@ function TrailLine({ points, color }: { points: [number, number, number][]; colo
   return (
     <Line
       points={vecs} 
-      color={color} 
-      lineWidth={2.5}
-      transparent 
-      opacity={0.82}
+      color="#7ee7ff"
+      lineWidth={2}
+      transparent
+      opacity={0.9}
     />
   );
 }
@@ -287,11 +307,13 @@ function FrameOrbits({ satellites }: { satellites: SatelliteState[] }) {
 }
 
 export function EarthVisualization({
+  follow = null,
   satellites,
   scale = 6371,
   showVelocityVector = false,
   showGravityVector = false,
 }: {
+  follow?: [number, number, number] | null;
   satellites: SatelliteState[];
   scale?: number;
   showVelocityVector?: boolean;
@@ -300,7 +322,7 @@ export function EarthVisualization({
   const [animated,setAnimated]=useState(()=>!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   useEffect(()=>{const media=window.matchMedia?.("(prefers-reduced-motion: reduce)");if(!media)return;const change=()=>setAnimated(!media.matches);media.addEventListener("change",change);return()=>media.removeEventListener("change",change)},[]);
   return (
-    <div className="simulator-visualization colorful-orbit-view w-full h-[520px] rounded-2xl overflow-hidden border" aria-label="Interactive 3D Earth orbit visualization" data-background-motion={animated ? "playing" : "paused"}>
+    <div className="simulator-visualization colorful-orbit-view w-full h-[min(72vh,760px)] min-h-[520px] rounded-2xl overflow-hidden border border-cyan-400/20 bg-black" aria-label="Interactive 3D Earth orbit visualization" data-background-motion={animated ? "playing" : "paused"}>
       <div className="simulator-hud simulator-hud-top-left">
         <span className="simulator-hud-dot" />
         LIVE ORBITAL VIEW
@@ -322,7 +344,9 @@ export function EarthVisualization({
         <EarthSphere animated={animated} />
         <EarthGrid />
         <FrameOrbits satellites={satellites} />
+        <FollowCamera target={follow} />
         <OrbitControls
+          enabled={!follow}
           enablePan
           enableZoom
           enableRotate
@@ -331,10 +355,7 @@ export function EarthVisualization({
         />
         {satellites.map((sat) => (
           <group key={`${sat.id}-${sat.color}`}>
-            <SatelliteMesh 
-              position={sat.position} 
-              color={sat.color} 
-            />
+            <SatelliteMesh position={sat.position} color={sat.color} name={sat.name} />
             {sat.orbitPath && <TrailLine points={sat.orbitPath} color={sat.color} />}
             <SatelliteVectors satellite={sat} showVelocity={showVelocityVector} showGravity={showGravityVector} />
             <TrailLine 

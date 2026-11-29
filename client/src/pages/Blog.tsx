@@ -1,5 +1,6 @@
 import { Link } from "wouter";
-import { BLOG_POSTS, getRecentPosts, type BlogPost } from "../data/blogPosts";
+import { BLOG_POSTS, isSubstantialPost, type BlogPost } from "../data/blogPosts";
+import { isCurrentNews, newsDateInNewYork } from "../data/freshNews";
 import { getBlogImage, handleImageError } from "../data/blogImages";
 import { ShareBar } from "../components/ShareBar";
 
@@ -17,10 +18,12 @@ const CATEGORIES: { id: BlogPost["category"]; label: string; emoji: string }[] =
 ];
 
 export function Blog() {
-  const recent = getRecentPosts(12);
+  const today = newsDateInNewYork();
+  const published = BLOG_POSTS.filter(isSubstantialPost);
+  const recent = published.filter((post) => post.slug.startsWith("space-news-") && isCurrentNews(post.date, today));
   const byCategory = CATEGORIES.map((cat) => ({
     ...cat,
-    posts: BLOG_POSTS.filter((p) => p.category === cat.id),
+    posts: published.filter((p) => p.category === cat.id),
   }));
 
   return (
@@ -29,7 +32,7 @@ export function Blog() {
         <p className="text-xs font-medium uppercase tracking-widest mb-2" style={{ color: "var(--accent-cyan)" }}>Blog & News</p>
         <h1 className="headline">Space Blog & News</h1>
         <p className="subhead max-w-2xl">
-          Daily NASA news, space facts, satellite tutorials, and astronomy lessons. Fresh content to help you learn orbital mechanics, space physics, and how satellites work.
+          Written notes on orbits, satellites, and missions. Repeated template posts have been removed. The tools are the Orbit Bench, the calculators, and the planet pages.
         </p>
       </div>
 

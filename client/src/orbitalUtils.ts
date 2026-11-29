@@ -49,6 +49,49 @@ export function getSpeedKmS(state: CartesianState): number {
   return v;
 }
 
+export type OrbitJob = {
+  label: string;
+  communication: string;
+  climate: string;
+};
+
+/** Why this altitude is chosen for communications or Earth observation. */
+export function getOrbitJobs(altitudeKm: number): OrbitJob {
+  if (!Number.isFinite(altitudeKm) || altitudeKm < 160) {
+    return {
+      label: "Below a lasting orbit",
+      communication: "Air drag pulls most satellites down before a communications service can rely on them.",
+      climate: "The view is close, but the spacecraft does not stay up long enough for a climate record.",
+    };
+  }
+  if (altitudeKm < 2000) {
+    return {
+      label: "Low Earth orbit — a moving link and a detailed Earth view",
+      communication: "The satellite crosses the sky in minutes. A continuous link needs a fleet that hands the signal from one craft to the next. The short range keeps delay small, which is why broadband constellations fly here.",
+      climate: "Being close lets imagers resolve clouds, ice, and land. A polar path can pass a place at the same local time each day, so a change in a glacier or a storm is measurable. One satellite cannot watch one city all day.",
+    };
+  }
+  if (altitudeKm < 30000) {
+    return {
+      label: "Medium Earth orbit — navigation",
+      communication: "Navigation satellites here broadcast timing signals. A receiver combines several of them to find position. Each satellite stays in view for hours, longer than low Earth orbit, without sitting fixed over one longitude.",
+      climate: "This band is a weak choice for weather pictures. It is too far for fine surface detail, and the satellite does not hover over one hemisphere.",
+    };
+  }
+  if (altitudeKm <= 40000) {
+    return {
+      label: "Geostationary orbit — a fixed dish and a full-disk weather watch",
+      communication: "The period matches Earth's spin, so a dish can point at one spot and keep a television or data link. Light takes about a quarter of a second to go up and back, which people notice on a voice call.",
+      climate: "Weather satellites here see a whole hemisphere and refresh it through the day. Forecasters watch a hurricane grow. The pictures are coarser than a low-Earth imager of the same kind.",
+    };
+  }
+  return {
+    label: "Higher than geostationary",
+    communication: "The satellite moves slowly against the stars and needs a tracking antenna. The radio delay is longer than from geostationary orbit.",
+    climate: "Earth is a smaller disk, so this region is used more for space science than for daily weather maps.",
+  };
+}
+
 /** Get real-world summary from orbital elements. */
 export function getOrbitSummary(el: OrbitalElements): {
   periodMin: number;
@@ -58,9 +101,5 @@ export function getOrbitSummary(el: OrbitalElements): {
   const a = el.semiMajorAxisKm;
   const periodMin = getOrbitalPeriodMinutes(a);
   const altitudeKm = getAltitudeKm(a);
-  let realWorldLike = "Custom orbit";
-  if (altitudeKm >= 300 && altitudeKm <= 600) realWorldLike = "Like the ISS (Low Earth Orbit)";
-  else if (altitudeKm >= 19000 && altitudeKm <= 22000) realWorldLike = "Like GPS satellites (Medium Earth Orbit)";
-  else if (altitudeKm >= 35000 && altitudeKm <= 36000) realWorldLike = "Like weather & TV satellites (Geostationary)";
-  return { periodMin, altitudeKm, realWorldLike };
+  return { periodMin, altitudeKm, realWorldLike: getOrbitJobs(altitudeKm).label };
 }

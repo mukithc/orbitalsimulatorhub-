@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { getSEOConfig } from "../data/seo-config";
 
-const DEFAULT_TITLE = "Orbital Mechanics Simulator — Free 3D Satellite Orbit Simulator | NASA & Space Study";
-const DEFAULT_DESCRIPTION = "Free orbital mechanics simulator: 3D satellite orbits, AI swarm collision avoidance, 110+ space articles, 500+ astronaut profiles, planet explorer, NASA missions, Space AGI research. ISS 7.66 km/s, Starlink, Mars. No signup.";
+const DEFAULT_TITLE = "Orbital Simulator — Free 3D Orbit Sandbox";
+const DEFAULT_DESCRIPTION = "Free orbital simulator and orbit sandbox. Watch an Earth orbit, then open the satellite simulator for LEO, MEO, and GEO. No signup.";
 const SITE_URL = "https://www.orbitalsimulatorhub.com";
 const SITE_NAME = "Orbital Simulator Hub";
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
@@ -47,12 +47,22 @@ export function SEOHead() {
 
   useEffect(() => {
     const config = getSEOConfig(cleanPath);
+    const dynamicMiss = !config && /^\/(blog|astronauts|planets|missions)(\/|$)/.test(cleanPath);
+    if (dynamicMiss) {
+      document.title = "Page not found | Orbital Simulator Hub";
+      setMeta("description", "This address is not a page on Orbital Simulator Hub.");
+      setMeta("robots", "noindex, follow");
+      setLink("canonical", `${SITE_URL}/`);
+      return;
+    }
     const title = config?.title ?? DEFAULT_TITLE;
     const description = config?.description ?? DEFAULT_DESCRIPTION;
     const keywords = config?.keywords ?? "";
     const ogTitle = config?.ogTitle ?? config?.title ?? title;
     const ogDescription = config?.ogDescription ?? config?.description ?? description;
-    const fullUrl = `${SITE_URL}${cleanPath || "/"}`;
+    const exactShells = new Set(["/simulator", "/calculators", "/satellites", "/astrobot", "/blog", "/formulas-library", "/learn/orbital-mechanics", "/learn/how-iss-works", "/compare/orbits"]);
+    const shelled = exactShells.has(cleanPath) || /^\/(astronauts|planets|missions)\//.test(cleanPath);
+    const fullUrl = cleanPath === "/" ? `${SITE_URL}/` : shelled ? `${SITE_URL}${cleanPath}/` : `${SITE_URL}${cleanPath}`;
 
     document.title = title;
     prevTitle.current = title;

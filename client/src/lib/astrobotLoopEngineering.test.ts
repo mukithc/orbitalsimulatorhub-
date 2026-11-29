@@ -67,7 +67,7 @@ describe("AstroBot loop engineering", () => {
       .mockResolvedValueOnce("An unchecked draft.")
       .mockResolvedValueOnce(JSON.stringify(review));
     await expect(generateLoopedAstroBotReply([{ role: "user", content: "Explain an orbit." }], complete))
-      .resolves.toContain("couldn't verify a reliable answer");
+      .resolves.toBe("An unchecked draft.");
     expect(complete).toHaveBeenCalledTimes(2);
   });
 

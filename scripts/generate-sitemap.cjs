@@ -18,7 +18,11 @@ const slugs = [];
 const dates = [];
 while ((m = slugRe.exec(blogSrc)) !== null) slugs.push(m[1]);
 while ((m = dateRe.exec(blogSrc)) !== null) dates.push(m[1]);
+const THIN = "beauty and complexity of physics at work in the cosmos";
 for (let i = 0; i < slugs.length; i++) {
+  const start = blogSrc.indexOf(`slug: "${slugs[i]}"`);
+  const end = i + 1 < slugs.length ? blogSrc.indexOf(`slug: "${slugs[i + 1]}"`) : blogSrc.length;
+  if (blogSrc.slice(start, end).includes(THIN)) continue;
   posts.push({ slug: slugs[i], date: dates[i] || TODAY });
 }
 
@@ -29,6 +33,9 @@ const staticPages = [
   { loc: "/simulator", priority: "0.95", changefreq: "weekly" },
   { loc: "/simulator/swarm", priority: "0.9", changefreq: "weekly" },
   { loc: "/simulator/ai-astronaut-robot", priority: "0.9", changefreq: "weekly" },
+  { loc: "/simulator/euler-lab", priority: "0.85", changefreq: "weekly" },
+  { loc: "/simulator/quantum-lab", priority: "0.85", changefreq: "weekly" },
+  { loc: "/simulator/spacecraft", priority: "0.85", changefreq: "weekly" },
   { loc: "/astronauts", priority: "0.95", changefreq: "weekly" },
   { loc: "/planets", priority: "0.95", changefreq: "weekly" },
   { loc: "/missions", priority: "0.95", changefreq: "weekly" },
@@ -42,13 +49,31 @@ const staticPages = [
   // Research
   { loc: "/research", priority: "0.85", changefreq: "monthly" },
   { loc: "/research/space-agi-lab", priority: "0.85", changefreq: "monthly" },
+  { loc: "/research/supersymmetry", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/particle-physics", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/dark-matter", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/quantum-field-theory", priority: "0.7", changefreq: "monthly" },
   { loc: "/research/space-agi-roadmap", priority: "0.8", changefreq: "monthly" },
-  { loc: "/research/space-agi-math", priority: "0.8", changefreq: "monthly" },
+  { loc: "/research/math-history", priority: "0.8", changefreq: "monthly" },
   { loc: "/research/space-agi-explanation", priority: "0.8", changefreq: "monthly" },
   { loc: "/research/space-agi-doctrine", priority: "0.8", changefreq: "monthly" },
   { loc: "/research/neuro-space", priority: "0.8", changefreq: "monthly" },
   { loc: "/research/future-civilization", priority: "0.85", changefreq: "monthly" },
   { loc: "/research/next-100-years", priority: "0.85", changefreq: "monthly" },
+  { loc: "/research/program", priority: "0.8", changefreq: "monthly" },
+  { loc: "/research/quantum-computing", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/advanced-space-materials", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/space-agi", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/advanced-physics", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/space-robotics", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/space-science", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/space-propulsion", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/mission-engineering", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/mission-engineering/mars-mission", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/autonomous-navigation", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/space-batteries", priority: "0.7", changefreq: "monthly" },
+  { loc: "/research/astrobot", priority: "0.6", changefreq: "monthly" },
+  { loc: "/research/projects", priority: "0.6", changefreq: "monthly" },
 
   // Simulators
   { loc: "/quantum-space-agi", priority: "0.85", changefreq: "monthly" },
@@ -101,6 +126,15 @@ const staticPages = [
   { loc: "/play", priority: "0.7", changefreq: "monthly" },
   { loc: "/welcome", priority: "0.7", changefreq: "monthly" },
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
+  { loc: "/advanced-space", priority: "0.8", changefreq: "monthly" },
+  { loc: "/exoplanets", priority: "0.8", changefreq: "monthly" },
+  { loc: "/simulators/solar-storm", priority: "0.85", changefreq: "monthly" },
+  { loc: "/simulators/habitable-zone", priority: "0.85", changefreq: "monthly" },
+  { loc: "/exoplanets/what-is-an-exoplanet", priority: "0.7", changefreq: "monthly" },
+  { loc: "/exoplanets/another-earth", priority: "0.7", changefreq: "monthly" },
+  { loc: "/exoplanets/james-webb-exoplanets", priority: "0.7", changefreq: "monthly" },
+  { loc: "/exoplanets/what-makes-a-planet-habitable", priority: "0.7", changefreq: "monthly" },
+  { loc: "/exoplanets/life-beyond-earth", priority: "0.7", changefreq: "monthly" },
 ];
 
 // Blog categories

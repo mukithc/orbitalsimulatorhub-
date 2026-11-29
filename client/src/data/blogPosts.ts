@@ -36062,14 +36062,22 @@ Explore more in our [Space Shop](/space-shop) — NASA t-shirts, LEGO sets, and 
   },
 ];
 
+const THIN_ENDING = "beauty and complexity of physics at work in the cosmos";
+
+/** Posts that repeat one generated ending are not offered as site content. */
+export function isSubstantialPost(post: BlogPost): boolean {
+  return !post.content.includes(THIN_ENDING);
+}
+
 export function getPostBySlug(slug: string): BlogPost | undefined {
-  return BLOG_POSTS.find((p) => p.slug === slug);
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  return post && isSubstantialPost(post) ? post : undefined;
 }
 
 export function getPostsByCategory(category: BlogPost["category"]): BlogPost[] {
-  return BLOG_POSTS.filter((p) => p.category === category);
+  return BLOG_POSTS.filter((p) => p.category === category && isSubstantialPost(p));
 }
 
 export function getRecentPosts(limit = 10): BlogPost[] {
-  return [...BLOG_POSTS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+  return BLOG_POSTS.filter(isSubstantialPost).sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
 }

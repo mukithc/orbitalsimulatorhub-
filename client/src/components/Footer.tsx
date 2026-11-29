@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ShareBar } from "./ShareBar";
 
 const footerLinks = [
@@ -24,6 +24,8 @@ const footerLinks = [
 ];
 
 export function Footer() {
+  const [location] = useLocation();
+  const onHome = location === "/";
   return (
     <footer
       className="border-t-2 mt-auto py-8"
@@ -33,11 +35,9 @@ export function Footer() {
       }}
     >
       <div className="container mx-auto px-4 max-w-7xl">
-        <div className="glass-panel rounded-2xl px-4 py-4 mb-6">
-          <p className="text-center text-sm font-semibold uppercase tracking-[0.24em]" style={{ color: "var(--accent-cyan)" }}>
-            Built for the future of autonomous space intelligence
-          </p>
-        </div>
+        <p className="mb-6 text-center text-sm" style={{ color: "var(--text-secondary)" }}>
+          Orbit Bench, planet notes, and classroom orbital mechanics.
+        </p>
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
           {footerLinks.map(({ href, label }) => (
             <Link
@@ -68,9 +68,11 @@ export function Footer() {
           <Link href="/guide" className="hover:underline" style={{ color: "var(--accent-primary)" }}>Guide</Link> ·{" "}
           <Link href="/simulator" className="hover:underline" style={{ color: "var(--accent-primary)" }}>Simulator</Link>.
         </p>
-        <div className="mt-4 flex justify-center footer-social">
-          <ShareBar path="/" compact />
-        </div>
+        {!onHome && (
+          <div className="mt-4 flex justify-center footer-social">
+            <ShareBar path="/" compact />
+          </div>
+        )}
         <p className="mt-4 text-center text-sm" style={{ color: "var(--text-muted)" }}>
           Orbital Simulator Hub — orbitalsimulatorhub.com — aerospace study for students, scientists &amp; PhD researchers
         </p>

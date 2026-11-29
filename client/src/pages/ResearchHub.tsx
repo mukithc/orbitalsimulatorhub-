@@ -3,6 +3,9 @@ import { useState, useEffect } from "react";
 import { getLatestResearchContent, type ResearchContent } from "../data/researchContent";
 
 const CATEGORIES = [
+  { title: "Research program", desc: "Eight divisions with an honest status: what runs on the site, and what is still a note.", links: [
+    { href: "/research/program", label: "Open the research program", summary: "Quantum, materials, Space AGI, physics, robotics, science, propulsion, and mission engineering." },
+  ] },
   { title: "Featured research paper", desc: "A proposed mission architecture with an interactive mathematical companion.", links: [
     { href: "/research/autonomous-space-robots", label: "Autonomous Humanoid Robotics for Space Exploration", summary: "Full paper, lunar task-budget explorer, readiness gates and original document." },
   ] },
@@ -57,7 +60,7 @@ const CATEGORIES = [
       { href: "/research/space-agi-lab", label: "🧠 Space-AGI Engineering Lab", summary: "5 pillars: autonomous spacecraft, decision intelligence, orbital math, future systems, live simulation lab." },
       { href: "/research/space-agi-roadmap", label: "Space-AGI Roadmap 2025–2060+", summary: "AI satellites to interstellar probes. Real engineering future." },
       { href: "/research/space-agi-explanation", label: "Space-AGI Explanation", summary: "Plain-language guides. Math Explained tab — ISS, Starlink, Mars rover examples for teens & college." },
-      { href: "/research/space-agi-math", label: "Space-AGI Mathematics (Full)", summary: "Optimal control, Pontryagin, MPC, LQR. Knowledge-energy optimization. Graduate-level credible." },
+      { href: "/research/math-history#space-agi-math", label: "Space-AGI Mathematics (Full)", summary: "Optimal control, Pontryagin, MPC, LQR. Knowledge-energy optimization. Graduate-level credible." },
       { href: "/research/agi-asi-framework", label: "AGI/ASI Framework", summary: "Separate conceptual module for AGI and ASI in future space systems." },
       { href: "/research/asi-astronaut-mathematics", label: "ASI Astronaut Mathematics", summary: "15-level AI math stack plus Mars autonomous astronaut system equations and unified mission objective." },
       { href: "/research/pmp-nmpc-autonomous-control", label: "PMP–NMPC Autonomous Control Framework", summary: "Hybrid architecture: PMP references, state estimation, NMPC tracking, reachability, and CBF safety." },
@@ -98,6 +101,18 @@ export function ResearchHub() {
           Researching <strong>space missions</strong> or <strong>Newton&apos;s laws</strong>? Doing <strong>PhD or graduate-level</strong> work? Need <strong>algorithms</strong>, <strong>real mission data</strong>, or <strong>curated references</strong>? Use the links below.
         </p>
       </div>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6" aria-labelledby="quantum-map">
+        <h2 id="quantum-map" className="text-xl font-bold text-slate-900">Quantum and orbit laboratories</h2>
+        <p className="mt-2 text-sm text-slate-700">Each link is a tool already on this site. The label says what kind of result it is.</p>
+        <ul className="mt-4 space-y-3 text-sm text-slate-800">
+          <li><Link href="/simulator"><a className="font-semibold text-cyan-800 underline">Orbit simulator</a></Link> — numerical simulation. Ideal two-body RK4. Drag and J2 are off.</li>
+          <li><Link href="/simulator/quantum-lab"><a className="font-semibold text-cyan-800 underline">Quantum laboratory</a></Link> — mathematical model. Hydrogen orbitals and one ideal Bell state in the browser.</li>
+          <li><Link href="/research/supersymmetry"><a className="font-semibold text-cyan-800 underline">Supersymmetry laboratory</a></Link> — theoretical prediction plus a one-dimensional computational check. Superpartners are not established.</li>
+          <li><Link href="/research/math-history"><a className="font-semibold text-cyan-800 underline">Math history</a></Link> — established mathematics used in orbits and control, with the model limits written on the page.</li>
+          <li><Link href="/astrobot"><a className="font-semibold text-cyan-800 underline">AstroBot</a></Link> — tutor. Orbit numbers come from the local engine when a tool runs. It does not announce discoveries.</li>
+        </ul>
+      </section>
 
       {/* Latest Research Content Section */}
       {researchContent.length > 0 && (

@@ -1,10 +1,15 @@
 import { SpaceMathGame } from "./pages/SpaceMathGame";
 import { SpaceRobotResearch } from "./pages/SpaceRobotResearch";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useRoute } from "wouter";
 import { NavigationHeader } from "./components/NavigationHeader";
 import { Footer } from "./components/Footer";
 import { SEOHead } from "./components/SEOHead";
 import { Home } from "./pages/Home";
+import { ExoplanetHub } from "./pages/TopicHub";
+import { AdvancedSpaceTopics } from "./pages/AdvancedSpaceTopics";
+import { TopicArticle } from "./pages/TopicArticle";
+import { SolarStormSim } from "./pages/SolarStormSim";
+import { HabitableZoneCalc } from "./pages/HabitableZoneCalc";
 import { PlayLearn } from "./pages/PlayLearn";
 import { Simulator } from "./pages/Simulator";
 import { LearnNewton } from "./pages/LearnNewton";
@@ -12,6 +17,7 @@ import { NewtonFormulas } from "./pages/NewtonFormulas";
 import { KidsGuide } from "./pages/KidsGuide";
 import { AstroBot } from "./pages/AstroBot";
 import { ResearchHub } from "./pages/ResearchHub";
+import { ResearchProgram } from "./pages/ResearchProgram";
 import { AerospaceReference } from "./pages/AerospaceReference";
 import { FormulaLibrary } from "./pages/FormulaLibrary";
 import { RealSatelliteData } from "./pages/RealSatelliteData";
@@ -63,13 +69,17 @@ import { NeuroSpaceResearch } from "./pages/NeuroSpaceResearch";
 import { SpaceAGIDoctrine } from "./pages/SpaceAGIDoctrine";
 import { SpaceAGIEngineeringLab } from "./pages/SpaceAGIEngineeringLab";
 import { SpaceAGIRoadmap } from "./pages/SpaceAGIRoadmap";
-import { SpaceAGIMathematics } from "./pages/SpaceAGIMathematics";
+import { MathHistory } from "./pages/MathHistory";
 import { SpaceAGIExplanation } from "./pages/SpaceAGIExplanation";
 import { AGIASIFramework } from "./pages/AGIASIFramework";
 import { PMPNMPCControlFramework } from "./pages/PMPNMPCControlFramework";
 import { ASIAstronautMathematics } from "./pages/ASIAstronautMathematics";
+import { SupersymmetryLab } from "./pages/SupersymmetryLab";
 import { SpaceAGISwarmSimulator } from "./pages/SpaceAGISwarmSimulator";
 import { AIAstronautRobotSimulator } from "./pages/AIAstronautRobotSimulator";
+import { SpacecraftOperations } from "./pages/SpacecraftOperations";
+import { EulerOrbitalLab } from "./pages/EulerOrbitalLab";
+import { QuantumLaboratory } from "./pages/QuantumLaboratory";
 import { QuantumSpaceAGISimulator } from "./pages/QuantumSpaceAGISimulator";
 import { QuantumSpaceAGILab } from "./pages/QuantumSpaceAGILab";
 import { QuantumSpaceAGIScenario } from "./pages/QuantumSpaceAGIScenario";
@@ -80,6 +90,11 @@ import { MarketingAIAgent } from "./pages/MarketingAIAgent";
 import { Welcome } from "./pages/Welcome";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy";
 import { NotFound } from "./pages/NotFound";
+
+function HubArticle() {
+  const [, params] = useRoute("/exoplanets/:slug");
+  return <TopicArticle hub="exoplanets" slug={params?.slug ?? ""} />;
+}
 
 function App() {
   return (
@@ -95,8 +110,16 @@ function App() {
           <Route path="/games/space-math" component={SpaceMathGame} />
           <Route path="/play" component={PlayLearn} />
           <Route path="/simulator" component={Simulator} />
+          <Route path="/advanced-space" component={AdvancedSpaceTopics} />
+          <Route path="/exoplanets" component={ExoplanetHub} />
+          <Route path="/exoplanets/:slug">{() => <HubArticle />}</Route>
+          <Route path="/simulators/solar-storm" component={SolarStormSim} />
+          <Route path="/simulators/habitable-zone" component={HabitableZoneCalc} />
           <Route path="/simulator/swarm" component={SpaceAGISwarmSimulator} />
           <Route path="/simulator/ai-astronaut-robot" component={AIAstronautRobotSimulator} />
+          <Route path="/simulator/spacecraft" component={SpacecraftOperations} />
+          <Route path="/simulator/euler-lab" component={EulerOrbitalLab} />
+          <Route path="/simulator/quantum-lab" component={QuantumLaboratory} />
           <Route path="/quantum-space-agi" component={QuantumSpaceAGILab} />
           <Route path="/quantum-space-agi/scenario" component={QuantumSpaceAGIScenario} />
           <Route path="/quantum-space-agi/sim" component={QuantumSpaceAGISimulator} />
@@ -107,14 +130,35 @@ function App() {
           <Route path="/guide" component={KidsGuide} />
           <Route path="/astrobot" component={AstroBot} />
           <Route path="/research" component={ResearchHub} />
+          <Route path="/research/program" component={ResearchProgram} />
+          <Route path="/research/quantum-computing" component={ResearchProgram} />
+          <Route path="/research/advanced-space-materials" component={ResearchProgram} />
+          <Route path="/research/space-agi" component={ResearchProgram} />
+          <Route path="/research/advanced-physics" component={ResearchProgram} />
+          <Route path="/research/space-robotics" component={ResearchProgram} />
+          <Route path="/research/space-science" component={ResearchProgram} />
+          <Route path="/research/space-propulsion" component={ResearchProgram} />
+          <Route path="/research/mission-engineering/mars-mission" component={ResearchProgram} />
+          <Route path="/research/mission-engineering" component={ResearchProgram} />
+          <Route path="/research/autonomous-navigation" component={ResearchProgram} />
+          <Route path="/research/space-batteries" component={ResearchProgram} />
+          <Route path="/research/astrobot" component={ResearchProgram} />
+          <Route path="/research/projects" component={ResearchProgram} />
+          <Route path="/admin/ai-studio" component={ResearchProgram} />
+          <Route path="/admin/ai-image-studio" component={ResearchProgram} />
+          <Route path="/admin/ai-content-manager" component={ResearchProgram} />
           <Route path="/research/autonomous-space-robots" component={SpaceRobotResearch} />
           <Route path="/research/neuro-space" component={NeuroSpaceResearch} />
           <Route path="/research/future-civilization" component={FutureSpaceCivilization} />
           <Route path="/research/next-100-years" component={Next100Years} />
           <Route path="/research/space-agi-doctrine" component={SpaceAGIDoctrine} />
           <Route path="/research/space-agi-lab" component={SpaceAGIEngineeringLab} />
+          <Route path="/research/supersymmetry" component={SupersymmetryLab} />
+          <Route path="/research/particle-physics" component={SupersymmetryLab} />
+          <Route path="/research/dark-matter" component={SupersymmetryLab} />
+          <Route path="/research/quantum-field-theory" component={SupersymmetryLab} />
           <Route path="/research/space-agi-roadmap" component={SpaceAGIRoadmap} />
-          <Route path="/research/space-agi-math" component={SpaceAGIMathematics} />
+          <Route path="/research/math-history" component={MathHistory} />
           <Route path="/research/space-agi-explanation" component={SpaceAGIExplanation} />
           <Route path="/research/agi-asi-framework" component={AGIASIFramework} />
           <Route path="/research/pmp-nmpc-autonomous-control" component={PMPNMPCControlFramework} />

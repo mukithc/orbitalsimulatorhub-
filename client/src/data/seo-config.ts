@@ -5,6 +5,10 @@
  */
 
 import { getPostBySlug } from "./blogPosts";
+import { articleBySlug, HUBS } from "./expansionTopics";
+import { ALL_ASTRONAUTS } from "./astronauts";
+import { ALL_PLANETS } from "./planets";
+import { ALL_MISSIONS } from "./missions";
 
 export interface SEOConfig {
   path: string;
@@ -19,7 +23,7 @@ export interface SEOConfig {
 export const SEO_CONFIGS: Record<string, SEOConfig> = {
   "/games/space-math": {
     path: "/games/space-math",
-    title: "Orbital Gauntlet - Space Math Challenge Game | Orbital Simulator Hub",
+    title: "Orbit Score Lab | Orbital Simulator Hub",
     description: "Play six advanced space-math missions: orbits, Hohmann transfers, plane changes and rocket propulsion. Timed daily challenges, hints and worked solutions. Free to participate.",
     keywords: "space math game, orbital mechanics challenge, Hohmann transfer game, rocket equation game, daily science challenge",
     lastUpdated: "2026-10-24T00:00:00Z",
@@ -34,9 +38,9 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/": {
     path: "/",
-    title: "Orbital Mechanics Simulator — Free 3D Orbit & Swarm Simulator | NASA & Space Study",
-    description: "Free orbital mechanics simulator with 3D satellite orbits (LEO, MEO, GEO), AI swarm collision avoidance for 500+ satellites, 110+ blog posts, 500+ astronaut profiles, planet explorer, nuclear propulsion, Space AGI research. Used by 50,000+ students, engineers, and researchers worldwide. No signup required.",
-    keywords: "orbital mechanics simulator, free satellite orbit simulator, 3D orbit simulator online, free orbit simulator no download, how to learn orbital mechanics, space simulator free, ISS orbit speed 7.66 km/s, ISS orbital period 92 minutes, how fast does the ISS orbit Earth, swarm simulator AI collision avoidance, Starlink satellite internet simulator, LEO MEO GEO explained, orbital velocity calculator, astronaut database 500 profiles, planet explorer weight calculator, space for kids, space for students, NASA space study free, James Webb Space Telescope discoveries, Artemis II moon mission 2026, SpaceX Falcon 9 landing, SpaceX Starship, Mars mission how long, nuclear rocket DRACO engine, satellite orbit visualization, space education free Africa, orbit simulator game, how many satellites in space 2026, escape velocity calculator, Kepler laws orbital mechanics, vis-viva equation, Hohmann transfer calculator, black hole simulator, Space AGI research, AGI artificial general intelligence, humanoid robot space NASA Valkyrie, Tsiolkovsky rocket equation",
+    title: "Orbital Simulator — Free 3D Orbit Sandbox",
+    description: "Free orbital simulator and orbit sandbox. Watch an Earth orbit, then open the satellite simulator for LEO, MEO, and GEO. No signup.",
+    keywords: "orbital simulator, orbit sandbox, earth orbit simulator, satellite simulator, Orbit Bench",
     ogTitle: "Orbital Mechanics Simulator — Free 3D Orbit & Swarm Simulator | 110+ Articles",
     lastUpdated: "2026-04-06T00:00:00Z",
   },
@@ -58,10 +62,31 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/simulator": {
     path: "/simulator",
-    title: "3D Orbit Simulator — Add LEO, MEO, GEO Satellites | ISS 7.66 km/s, Starlink, GPS | Free",
-    description: "Free 3D satellite orbit simulator. Add ISS, Starlink, GPS satellites. See altitude, velocity, orbital period in real-time. LEO (200-2000 km), MEO (2000-35786 km), GEO (35786 km). AI swarm collision avoidance for 500+ satellites. No download, no signup.",
+    title: "Orbit Bench | Free 3D LEO, MEO, GEO",
+    description: "Add a LEO, MEO, or GEO satellite in the browser and read altitude, speed, and period. Free orbital mechanics simulator. No download or signup.",
     keywords: "satellite orbit simulator, 3D orbit simulator free, orbit simulator online no download, add ISS Starlink GPS satellite, LEO MEO GEO simulator, how to simulate satellite orbit, swarm simulator AI collision avoidance, Starlink constellation simulator 6000, ISS orbit speed 7.66 km/s, satellite collision probability calculator, space traffic management AI, orbital debris avoidance, free space simulator browser, orbit visualization tool, satellite tracking simulator real-time, how fast does ISS orbit, orbital period calculator, perigee apogee explained, J2 perturbation simulation, geostationary orbit simulator",
     lastUpdated: "2026-04-06T00:00:00Z",
+  },
+  "/simulator/spacecraft": {
+    path: "/simulator/spacecraft",
+    title: "Spacecraft Operations Simulator – Ground Control vs Onboard AGI",
+    description: "Compare ground control, hypothetical onboard AGI, and a conceptual ASI repair timeline on a 3D spacecraft. Mars light-time delay, system faults, and a humanoid repair robot. Educational simulation.",
+    keywords: "spacecraft operations simulator, ground control vs onboard AGI, Mars signal delay, spacecraft fault repair, educational space simulator",
+    lastUpdated: "2026-11-04T00:00:00Z",
+  },
+  "/simulator/quantum-lab": {
+    path: "/simulator/quantum-lab",
+    title: "Quantum Laboratory — Hydrogen Orbitals and a Bell State",
+    description: "Explore hydrogen 1s, 2s, and 2p radial probability, the textbook 13.6 eV energy, and an ideal Bell state. The Coulomb model limits are labeled on the page.",
+    keywords: "hydrogen orbital simulator, radial probability, Bell state, quantum laboratory, Bohr radius",
+    lastUpdated: "2026-11-12T00:00:00Z",
+  },
+  "/simulator/euler-lab": {
+    path: "/simulator/euler-lab",
+    title: "Euler Orbital Mechanics Laboratory | Orbital Simulator Hub",
+    description: "Compare explicit Euler, semi-implicit Euler, and RK4 on Earth orbit. Live altitude, energy, angular momentum, and the analytical circular period.",
+    keywords: "Euler method orbit, semi-implicit Euler, Runge-Kutta 4 orbit, orbital mechanics laboratory, circular orbit period",
+    lastUpdated: "2026-11-06T00:00:00Z",
   },
   "/simulator/swarm": {
     path: "/simulator/swarm",
@@ -109,22 +134,22 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/formulas-library": {
     path: "/formulas-library",
-    title: "Orbital Mechanics Formulas – Gravity, Orbital Velocity, Kepler, Rocket Equation",
-    description: "Space formulas: orbital velocity v=√(μ/r), escape velocity, Kepler's laws, rocket equation. Orbital period formula. Free calculators. For students and engineers.",
+    title: "Orbital Mechanics Formulas | Velocity, Kepler, Rockets",
+    description: "Reference formulas for orbital speed, escape speed, Kepler's third law, period, and the rocket equation, with links to the free calculators.",
     keywords: "orbital mechanics formulas, orbital velocity formula, v equals root mu over r, escape velocity formula, Kepler laws, Kepler third law, rocket equation, Tsiolkovsky equation, orbital period formula, gravity formula space, space physics formulas, orbital mechanics equations",
     lastUpdated: "2026-02-19T00:00:00Z",
   },
   "/satellites": {
     path: "/satellites",
-    title: "ISS 7.66 km/s, Starlink, GPS — Real Satellite Orbit Data",
-    description: "ISS, Starlink, GPS: real altitude, speed, period. How fast does ISS orbit? Free data. See it in the 3D simulator.",
+    title: "ISS, Starlink, and GPS Orbit Data | Speeds",
+    description: "Compare ISS, Starlink, and GPS altitude, speed, and period. The ISS case is about 7.66 km/s. Open the same orbits in the free 3D simulator.",
     keywords: "ISS orbit, ISS speed 7.66 km/s, how fast does ISS orbit, Starlink satellites altitude, GPS orbit altitude, satellite altitude data, real satellite orbit data, ISS orbital period 92 minutes, satellite tracking data, LEO satellite speed",
     lastUpdated: "2026-02-19T00:00:00Z",
   },
   "/calculators": {
     path: "/calculators",
-    title: "Orbital Velocity Calculator — ISS Speed 7.66 km/s | Escape Velocity, Period, Hohmann Transfer | Free",
-    description: "Free space calculators: orbital velocity (v=√(μ/r)), escape velocity (v=√(2GM/r)), orbital period, Hohmann transfer delta-v, collision probability. ISS orbits at 7.66 km/s (27,600 km/h) with 92-minute period. Calculate for any altitude.",
+    title: "Orbital Velocity Calculator | ISS Speed and Escape",
+    description: "Calculate orbital speed, escape speed, period, and a Hohmann transfer. The ISS case is about 7.66 km/s with a period near 92 minutes. Free, no signup.",
     keywords: "orbit calculator free, orbital velocity calculator, how fast does ISS orbit Earth km/s, ISS speed 7.66 km/s 27600 km/h, orbital period calculator, escape velocity calculator Earth Mars Moon, gravity calculator planet, Hohmann transfer calculator delta v, collision probability calculator, Mars communication delay calculator, orbital period formula T equals 2 pi r over v, v equals root mu over r, free orbit calculator online, satellite speed calculator, delta v budget calculator, specific impulse calculator, how to calculate orbital velocity, weight on other planets calculator",
     lastUpdated: "2026-04-06T00:00:00Z",
   },
@@ -137,8 +162,8 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/astrobot": {
     path: "/astrobot",
-    title: "Ask AstroBot — Free Space Q&A | Orbits, Satellites, ISS",
-    description: "Ask anything about space. Orbits, satellites, ISS, rockets. Get instant answers. Free — try it now.",
+    title: "Ask AstroBot | Free Answers on Orbits and the ISS",
+    description: "Ask about orbits, the ISS, satellites, and rockets. AstroBot answers from the same lessons and calculators on this site. Free, no signup.",
     keywords: "space chatbot, ask space questions, space Q&A free, orbital mechanics help, why do satellites fall, how does ISS orbit, space AI assistant, astronaut facts, planet questions, Mars rover questions, space homework help, space quiz answers",
     lastUpdated: "2026-02-17T00:00:00Z",
   },
@@ -170,6 +195,34 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
     keywords: "neuro-space, light-speed constraints, autonomous spacecraft, aerospace AI, deep space navigation, relativistic aerospace, quantum space communication",
     lastUpdated: "2026-02-19T00:00:00Z",
   },
+  "/research/supersymmetry": {
+    path: "/research/supersymmetry",
+    title: "Supersymmetry Research Laboratory",
+    description: "An educational supersymmetry lab: fermions, bosons, and hypothetical superpartners. ATLAS and CMS have not established supersymmetry.",
+    keywords: "supersymmetry, superpartners, selectron, neutralino, educational particle physics",
+    lastUpdated: "2026-11-18T00:00:00Z",
+  },
+  "/research/particle-physics": {
+    path: "/research/particle-physics",
+    title: "Particle Comparison — Supersymmetry Laboratory",
+    description: "Compare observed Standard Model particles with hypothetical superpartners. The classroom cloud is not an LHC collision.",
+    keywords: "particle physics, fermions, bosons, squark, gluino, photino",
+    lastUpdated: "2026-11-18T00:00:00Z",
+  },
+  "/research/dark-matter": {
+    path: "/research/dark-matter",
+    title: "Neutralino Hypothesis — Dark Matter Note",
+    description: "A short note on the neutralino as a hypothetical dark-matter candidate. It has not been discovered.",
+    keywords: "dark matter, neutralino, supersymmetry, hypothesis",
+    lastUpdated: "2026-11-18T00:00:00Z",
+  },
+  "/research/quantum-field-theory": {
+    path: "/research/quantum-field-theory",
+    title: "Supersymmetry Equations — Field Theory Notes",
+    description: "Schematic supersymmetry equations for students. They are models, not a fit to collider data.",
+    keywords: "quantum field theory, supersymmetric Lagrangian, supercharge",
+    lastUpdated: "2026-11-18T00:00:00Z",
+  },
   "/research/space-agi-lab": {
     path: "/research/space-agi-lab",
     title: "Space-AGI Engineering Lab — Autonomous Spacecraft, AI, Orbital Math | Orbital Simulator Hub",
@@ -178,12 +231,12 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
     ogTitle: "Space-AGI Engineering Lab — Intelligence for the Space Age",
     lastUpdated: "2026-02-23T00:00:00Z",
   },
-  "/research/space-agi-math": {
-    path: "/research/space-agi-math",
-    title: "Space-AGI Mathematics — Optimal Control, MPC, LQR, Pontryagin | Orbital Simulator Hub",
-    description: "Graduate-level aerospace control: optimal control, Pontryagin's maximum principle, MPC, LQR. Space-AGI framework: knowledge-energy optimization, intelligence growth, safety-constrained cosmic optimization.",
-    keywords: "optimal control space, Pontryagin maximum principle, MPC satellites, LQR aerospace, Space-AGI mathematics, orbital control theory",
-    lastUpdated: "2026-02-23T00:00:00Z",
+  "/research/math-history": {
+    path: "/research/math-history",
+    title: "Ancient Mathematics to Spacecraft Engineering | Orbital Simulator Hub",
+    description: "Timeline from Babylonian astronomy, Euclid, Apollonius, Aryabhata, Kepler, Newton, Euler, and Lagrange to modern orbit and control math, with a conic simulator.",
+    keywords: "history of orbital mechanics, conic sections orbit, Apollonius ellipse, Kepler laws, Euler method satellite, Lagrange spacecraft",
+    lastUpdated: "2026-11-06T00:00:00Z",
   },
   "/research/space-agi-explanation": {
     path: "/research/space-agi-explanation",
@@ -228,17 +281,24 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
     keywords: "space careers, how to become astronaut, aerospace engineer career, NASA careers, SpaceX jobs, astronaut requirements, space industry jobs, space scientist salary, space internships, aerospace engineering degree",
     lastUpdated: "2026-02-19T00:00:00Z",
   },
+  "/research/program": {
+    path: "/research/program",
+    title: "Research Program | Eight Space Science Divisions",
+    description: "Quantum computing, materials, Space AGI, orbital physics, robotics, space science, propulsion, and mission engineering. Each page states what is live and what is still a note.",
+    keywords: "space research program, orbital mechanics research, space propulsion rocket equation, Mars InSight notes, solid-state battery notes",
+    lastUpdated: "2026-11-28T00:00:00Z",
+  },
   "/learn/orbital-mechanics": {
     path: "/learn/orbital-mechanics",
-    title: "Orbital Mechanics for Beginners — Kepler's Laws, Gravity, LEO/MEO/GEO | Free Guide + 3D Simulator",
-    description: "Complete orbital mechanics guide: Kepler's 3 laws, Newton's law of gravitation F=GMm/r², vis-viva equation v²=GM(2/r−1/a), Hohmann transfer orbits, escape velocity. LEO, MEO, GEO explained with real ISS and Starlink examples. Free interactive 3D simulator included.",
+    title: "Orbital Mechanics for Beginners | Kepler and Orbits",
+    description: "Kepler's laws, gravity, and LEO, MEO, and GEO in plain language, with the ISS as the worked example. Then open the free 3D orbit simulator.",
     keywords: "orbital mechanics for beginners, learn orbital mechanics free, how satellites orbit Earth, Kepler three laws explained simply, Kepler first law ellipse, Kepler second law equal areas, Kepler third law T squared a cubed, LEO MEO GEO explained for students, orbital velocity formula v equals root mu over r, Newton law of gravitation, gravity and orbits explained, why dont satellites fall, orbital mechanics tutorial pdf, space physics for students, how to learn orbital mechanics, vis-viva equation explained, Hohmann transfer orbit formula, escape velocity Earth, orbital period formula, semi-major axis, eccentricity, perigee apogee, circular orbit, elliptical orbit, delta v budget",
     lastUpdated: "2026-04-06T00:00:00Z",
   },
   "/blog": {
     path: "/blog",
-    title: "Space Blog — 110+ Articles on NASA, AGI, Orbital Mechanics, Robotics | Orbital Simulator Hub",
-    description: "110+ in-depth articles: Space AGI, NASA Artemis mission updates, orbital mechanics tutorials, satellite technology, nuclear propulsion, humanoid robotics, Mars rovers. New posts daily. Free — no paywall.",
+    title: "Space Blog | NASA, Orbits, and Mission Notes",
+    description: "Articles on NASA missions, orbital mechanics, satellites, and spacecraft. Each post links to the simulator, calculators, or a related lesson. Free to read.",
     keywords: "space blog, space news today 2026, NASA news Artemis, ISS news, Starlink satellite news, Mars rover Perseverance, James Webb telescope discoveries, space facts for students, satellite tutorials how satellites work, astronomy lessons free, orbital mechanics blog, space physics explained, space exploration news, daily space updates, space news 2026, AGI research blog, artificial general intelligence space, robot engineering NASA Valkyrie, nuclear propulsion DRACO blog, swarm robotics blog, SpaceX Starship news, Kepler laws explained, vis-viva equation tutorial, how GPS works, how ISS works, black hole explained",
     ogTitle: "Space Blog — 110+ Articles on NASA, AGI, Robotics | Updated Daily",
     lastUpdated: "2026-04-06T00:00:00Z",
@@ -333,23 +393,23 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/astronauts": {
     path: "/astronauts",
-    title: "12 Moonwalkers + 500 Astronauts Database — Neil Armstrong, Buzz Aldrin, Yuri Gagarin | Free",
-    description: "Complete astronaut database: all 12 Moon walkers (Apollo 11-17), 500+ astronaut profiles with biography, missions, EVA details, what they brought back. Neil Armstrong, Buzz Aldrin, Yuri Gagarin, Sally Ride, Mae Jemison. Free — no signup.",
+    title: "Astronaut Database — Profiles and All Moonwalkers",
+    description: "Browse astronaut profiles, including all 12 Apollo moonwalkers. Each page has a biography, missions, and EVA notes. Free for students. No signup.",
     keywords: "astronaut database, all astronauts list, how many astronauts walked on the moon, Neil Armstrong first man on moon, Buzz Aldrin moonwalker, Apollo 11 crew members, 12 moonwalkers names, ISS astronauts current, space missions by astronaut, astronaut biography profiles, who walked on moon first, all astronaut names, NASA astronauts list, female astronauts in space, astronaut facts for kids, Yuri Gagarin first human in space, Sally Ride first American woman, John Glenn, Alan Shepard, Apollo 17 Gene Cernan Harrison Schmitt, how to become an astronaut, astronaut training",
     lastUpdated: "2026-04-06T00:00:00Z",
   },
   "/planets": {
     path: "/planets",
-    title: "All 8 Planets + Moon + Pluto — Distance, Gravity, Missions | Weight Calculator | Free",
-    description: "Explore every planet with real NASA data: distance from Sun, gravity, temperature, atmosphere, missions that visited. How much would I weigh on Mars? (38% of Earth). Weight calculator, AI quiz. Kids Mode and Research Mode. Mercury to Neptune + Moon + Pluto.",
+    title: "Planet Facts and Weight Calculator | Mars to Pluto",
+    description: "Distance, gravity, temperature, and missions for the planets, the Moon, and Pluto. Mars surface gravity is about 0.38 g. Free weight comparison. No signup.",
     keywords: "planet explorer, solar system planets facts, all 8 planets data, Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune, planet facts for kids, planet distance from Sun chart, planet gravity comparison, how much would I weigh on Mars calculator, how much would I weigh on Jupiter, planet quiz for kids, solar system for students, Mars facts water, Jupiter Great Red Spot, Saturn rings, planet atmosphere, planet temperature, planet moons count, dwarf planet Pluto, Moon facts distance, planets in order from sun, smallest planet Mercury, largest planet Jupiter, planet orbital period, space for kids planets",
     ogTitle: "Planet Study Hub — All 8 Planets + Moon + Pluto | Weight Calculator",
     lastUpdated: "2026-04-06T00:00:00Z",
   },
   "/missions": {
     path: "/missions",
-    title: "Apollo 11 to Artemis — Space Mission Database | Crew, Timeline",
-    description: "Apollo 11–17, Gemini, Mercury, Shuttle. Crew, launch data, Moon samples. Complete mission database. Explore free.",
+    title: "Space Mission Database | Apollo Crews and Timelines",
+    description: "Apollo, Gemini, Mercury, and Shuttle missions with crew, launch dates, and landing notes. Open a mission, then try the orbit in the simulator.",
     keywords: "space missions, Apollo missions, Apollo 11, Moon landing missions, space missions history, Gemini missions, Mercury missions, Space Shuttle missions",
     ogTitle: "Space Mission Database — Apollo, Gemini, Mercury, Shuttle",
     lastUpdated: "2026-02-18T00:00:00Z",
@@ -400,8 +460,8 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/compare/orbits": {
     path: "/compare/orbits",
-    title: "Compare Orbits – LEO vs MEO vs GEO Side by Side | Orbital Simulator Hub",
-    description: "Compare satellite orbits side by side: LEO, MEO, GEO. See altitude, speed, period differences. Interactive comparison for students and engineers.",
+    title: "LEO vs MEO vs GEO | Free Orbit Comparison",
+    description: "Compare low, medium, and geostationary orbits by altitude, speed, and period. Open the same cases in the free 3D satellite simulator.",
     keywords: "compare orbits, LEO vs MEO vs GEO, orbit comparison, satellite orbit types, orbit altitude comparison",
     lastUpdated: "2026-02-18T00:00:00Z",
   },
@@ -437,8 +497,8 @@ export const SEO_CONFIGS: Record<string, SEOConfig> = {
   },
   "/learn/how-iss-works": {
     path: "/learn/how-iss-works",
-    title: "How the ISS Works — International Space Station Science & Operations | Orbital Simulator Hub",
-    description: "Inside the International Space Station: life support, solar panels, 408 km orbit at 7.66 km/s, crew rotations, science experiments. How 16 countries built a home in space.",
+    title: "How the ISS Stays in Orbit | Speed and Period",
+    description: "The ISS circles Earth near 7.66 km/s at about 408 km, with a period near 92 minutes. See why that speed keeps it in orbit, then open the simulator.",
     keywords: "how ISS works, International Space Station, ISS life support, ISS orbit altitude 408 km, ISS speed 7.66 km/s, ISS crew, ISS solar panels, ISS modules, space station science, ISS experiments, microgravity research",
     lastUpdated: "2026-04-04T00:00:00Z",
   },
@@ -500,6 +560,7 @@ export function getSEOConfig(path: string): SEOConfig | null {
   const astronautMatch = cleanPath.match(/^\/astronauts\/(.+)$/);
   if (astronautMatch) {
     const slug = astronautMatch[1];
+    if (!ALL_ASTRONAUTS.some((person) => person.slug === slug)) return null;
     const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     return {
       path: cleanPath,
@@ -514,6 +575,7 @@ export function getSEOConfig(path: string): SEOConfig | null {
   const planetMatch = cleanPath.match(/^\/planets\/(.+)$/);
   if (planetMatch) {
     const slug = planetMatch[1];
+    if (!ALL_PLANETS.some((planet) => planet.slug === slug)) return null;
     const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     return {
       path: cleanPath,
@@ -528,6 +590,7 @@ export function getSEOConfig(path: string): SEOConfig | null {
   const missionMatch = cleanPath.match(/^\/missions\/(.+)$/);
   if (missionMatch) {
     const slug = missionMatch[1];
+    if (slug !== "timeline" && !ALL_MISSIONS.some((mission) => mission.slug === slug)) return null;
     const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     return {
       path: cleanPath,
@@ -554,7 +617,8 @@ export function getSEOConfig(path: string): SEOConfig | null {
       "agi-research": { title: "AGI Research", desc: "Artificial General Intelligence research: ARC-AGI benchmark, compositional reasoning, neuro-symbolic AI, multi-agent swarm architectures. How AGI connects to space autonomy.", kw: "AGI research, artificial general intelligence, ARC-AGI benchmark, AGI safety, AGI alignment, neuro-symbolic AI, compositional reasoning, machine learning AGI, general intelligence, AGI 2026" },
       "robot-engineering": { title: "Robot Engineering", desc: "Humanoid robotics and robot engineering: NASA Valkyrie, Robonaut 2, bipedal locomotion, swarm robotics, soft actuators. Building robots for Moon, Mars, and deep space.", kw: "robot engineering, humanoid robot, NASA Valkyrie, Robonaut 2, space robotics, bipedal robot, robot locomotion, soft robotics, swarm robotics, Mars rover robot, robot manipulation space, exoskeleton astronaut" },
     };
-    const info = labels[cat] || { title: cat.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), desc: `Articles in ${cat}.`, kw: cat };
+    const info = labels[cat];
+    if (!info) return null;
     return {
       path: cleanPath,
       title: `${info.title} — Space Blog & News | Orbital Simulator Hub`,
@@ -569,23 +633,64 @@ export function getSEOConfig(path: string): SEOConfig | null {
   if (blogMatch) {
     const slug = blogMatch[1];
     const post = getPostBySlug(slug);
-    if (post) {
-      return {
-        path: cleanPath,
-        title: `${post.title} | Space Blog – Orbital Simulator Hub`,
-        description: post.excerpt,
-        keywords: post.seoKeywords || post.tags.join(", ") || `space blog, space news, ${slug.replace(/-/g, ", ")}`,
-        ogTitle: post.title,
-        lastUpdated: `${post.date}T00:00:00Z`,
-      };
-    }
-    const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    if (!post) return null;
     return {
       path: cleanPath,
-      title: `${name} | Space Blog – Orbital Simulator Hub`,
-      description: `Read about ${name.toLowerCase()} on the Orbital Simulator Hub space blog. Daily space news, space facts, and satellite tutorials.`,
-      keywords: `space blog, space news, ${slug.replace(/-/g, ", ")}`,
-      lastUpdated: "2026-02-18T00:00:00Z",
+      title: `${post.title} | Space Blog – Orbital Simulator Hub`,
+      description: post.excerpt,
+      keywords: post.seoKeywords || post.tags.join(", ") || `space blog, space news, ${slug.replace(/-/g, ", ")}`,
+      ogTitle: post.title,
+      lastUpdated: `${post.date}T00:00:00Z`,
+    };
+  }
+
+  if (cleanPath === "/advanced-space") {
+    return {
+      path: cleanPath,
+      title: "Advanced Space Science & Engineering",
+      description: "Astrodynamics, optimal control, spacecraft GNC, robotics, and Space-AGI. Classroom research directions, not mission plans.",
+      keywords: "astrodynamics, spacecraft control, space robotics",
+      lastUpdated: "2026-11-27T00:00:00Z",
+    };
+  }
+  if (cleanPath === "/space-weather" || cleanPath === "/exoplanets") {
+    const hub = cleanPath.slice(1) as "space-weather" | "exoplanets";
+    return {
+      path: cleanPath,
+      title: `${HUBS[hub].title} | Orbital Simulator Hub`,
+      description: HUBS[hub].description,
+      keywords: HUBS[hub].title,
+      lastUpdated: "2026-11-26T00:00:00Z",
+    };
+  }
+  if (cleanPath === "/simulators/solar-storm") {
+    return {
+      path: cleanPath,
+      title: "Solar Storm Model | Orbital Simulator Hub",
+      description: "Educational sketch of a solar flare, a CME, and Earth's magnetic field. Not a NOAA forecast.",
+      keywords: "solar storm simulator, CME, geomagnetic storm",
+      lastUpdated: "2026-11-26T00:00:00Z",
+    };
+  }
+  if (cleanPath === "/simulators/habitable-zone") {
+    return {
+      path: cleanPath,
+      title: "Habitable Zone Calculator | Orbital Simulator Hub",
+      description: "Estimate a star's classical habitable zone from luminosity. Distance in the zone is not evidence of life.",
+      keywords: "habitable zone calculator, exoplanet",
+      lastUpdated: "2026-11-26T00:00:00Z",
+    };
+  }
+  const topic = cleanPath.match(/^\/(space-weather|exoplanets)\/([^/]+)$/);
+  if (topic) {
+    const article = articleBySlug(topic[2]);
+    if (!article || article.hub !== topic[1]) return null;
+    return {
+      path: cleanPath,
+      title: `${article.title} | Orbital Simulator Hub`,
+      description: article.description,
+      keywords: article.title,
+      lastUpdated: `${article.updated}T00:00:00Z`,
     };
   }
 

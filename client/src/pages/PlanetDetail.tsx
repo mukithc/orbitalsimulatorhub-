@@ -1,6 +1,7 @@
 import { Link, useRoute } from "wouter";
 import { useState, useMemo } from "react";
 import { ALL_PLANETS, getPlanetBySlug, type Planet } from "../data/planets";
+import { PlanetWeather } from "../components/planets/PlanetWeather";
 
 function fmtDist(km: number): string {
   if (km >= 1e9) return `${(km / 1e9).toFixed(2)}B km`;
@@ -160,6 +161,8 @@ export function PlanetDetail() {
           </div>
         ))}
       </div>
+
+      <PlanetWeather slug={planet.slug} avgTemperatureC={planet.avgTemperatureC} />
 
       {/* ─── PHYSICAL CHARACTERISTICS ─── */}
       <section className="rounded-xl p-6" style={{ background: "var(--bg-card)", border: "1px solid var(--border-color)" }}>

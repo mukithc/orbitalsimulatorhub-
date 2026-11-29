@@ -895,7 +895,8 @@ function extractCTAs(text: string): { label: string; query: string }[] {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function AstroBot() {
-  const [agiMode, setAgiMode] = useState(false);
+  const [agiMode, setAgiMode] = useState(true);
+  const [engine, setEngine] = useState<"grok" | "local" | "checking">("checking");
   const [messages, setMessages] = useState<Message[]>([
     { role: "astrobot", text: WELCOME },
   ]);
@@ -959,8 +960,8 @@ export function AstroBot() {
   const activeDiff = DIFFICULTIES.find((d) => d.id === difficulty)!;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <AstroBotHologram />
+    <div className={agiMode ? "max-w-6xl mx-auto space-y-4" : "max-w-4xl mx-auto space-y-6"}>
+      {!agiMode && <AstroBotHologram engine={engine} />}
 
       <section className="rounded-2xl px-6 py-5 text-center border" style={{ background: "var(--bg-card)", borderColor: "var(--border-color)" }}>
         <button
@@ -978,7 +979,9 @@ export function AstroBot() {
 
       {agiMode && (
         <AstroBotChat
+          layout="workspace"
           pageContext={location}
+          onEngine={setEngine}
           onAction={(action) => window.dispatchEvent(new CustomEvent("astrobot-action", { detail: action }))}
         />
       )}

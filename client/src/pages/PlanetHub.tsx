@@ -1,6 +1,10 @@
+import { lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { ALL_PLANETS, getSolarSystemPlanets, type Planet } from "../data/planets";
+import { PLANET_WEATHER } from "../data/planetWeather";
+
+const SolarSystemExplorer = lazy(() => import("../components/planets/SolarSystemExplorer").then((m) => ({ default: m.SolarSystemExplorer })));
 
 function fmtDist(km: number): string {
   if (km >= 1e9) return `${(km / 1e9).toFixed(2)}B km`;
@@ -47,7 +51,9 @@ export function PlanetHub() {
         </div>
       </section>
 
-      {/* Solar System visual — fully clickable */}
+      <Suspense fallback={<div className="h-40 rounded-3xl bg-slate-950" />}>
+        <SolarSystemExplorer />
+      </Suspense>
       <section>
         <h2 className="text-xl font-bold mb-4" style={{ color: "var(--text-primary)" }}>
           ☀️ Solar System in Order
@@ -96,6 +102,7 @@ export function PlanetHub() {
                   <div><span className="font-semibold" style={{ color: "var(--text-primary)" }}>📏 Distance:</span> {fmtDist(planet.distanceFromSunKm)}</div>
                   <div><span className="font-semibold" style={{ color: "var(--text-primary)" }}>🧲 Gravity:</span> {planet.surfaceGravityG.toFixed(2)}g</div>
                   <div><span className="font-semibold" style={{ color: "var(--text-primary)" }}>🌡 Temp:</span> {planet.avgTemperatureC}°C</div>
+                  <div className="sm:col-span-2"><span className="font-semibold" style={{ color: "var(--text-primary)" }}>🌦 Weather:</span> {planet.slug === "earth" ? "Live 3-day sample on the Earth page" : (PLANET_WEATHER[planet.slug]?.headline ?? "See the planet page")}</div>
                   <div><span className="font-semibold" style={{ color: "var(--text-primary)" }}>🌙 Moons:</span> {planet.moons}</div>
                   <div><span className="font-semibold" style={{ color: "var(--text-primary)" }}>⏳ Year:</span> {planet.orbitalPeriodDays < 365 ? `${planet.orbitalPeriodDays.toFixed(0)} days` : `${(planet.orbitalPeriodDays / 365.25).toFixed(1)} yrs`}</div>
                   <div><span className="font-semibold" style={{ color: "var(--text-primary)" }}>📐 Radius:</span> {planet.radiusKm.toLocaleString()} km</div>

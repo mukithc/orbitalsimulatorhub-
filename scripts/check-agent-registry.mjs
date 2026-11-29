@@ -12,7 +12,7 @@ function fail(message) {
 }
 
 if (registry.version !== 2) fail(`registry version is ${registry.version}, expected 2`);
-if (registry.totalAgents !== 10) fail(`totalAgents is ${registry.totalAgents}, expected 10`);
+if (registry.totalAgents !== 11) fail(`totalAgents is ${registry.totalAgents}, expected 11`);
 if (!Array.isArray(registry.agents) || registry.agents.length !== registry.totalAgents) {
   fail(`agents length is ${registry.agents?.length}, expected ${registry.totalAgents}`);
 }
@@ -43,8 +43,8 @@ for (const group of groups) {
   }
 }
 
-if (!model.includes("This registry defines 10 agents.")) {
-  fail("OPERATING_MODEL.md must say: This registry defines 10 agents.");
+if (!model.includes("This registry defines 11 agents.")) {
+  fail("OPERATING_MODEL.md must say: This registry defines 11 agents.");
 }
 
 for (const doc of ["agents/DAILY_SPACE_NEWS_EDITOR.md", "agents/ORACLE_LOOP_ENGINEER.md"]) {

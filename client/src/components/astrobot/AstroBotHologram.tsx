@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function AstroBotHologram() {
+export function AstroBotHologram({ engine = "checking" }: { engine?: "grok" | "local" | "checking" }) {
   const [online, setOnline] = useState(true);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function AstroBotHologram() {
           </p>
           <div className="flex flex-wrap gap-2 mt-4 text-xs">
             <span className="rounded-full px-3 py-1 border" style={{ borderColor: "rgba(0,217,255,0.32)", color: "var(--text-primary)", background: "rgba(0,217,255,0.08)" }}>
-              {online ? "● System link available" : "● Offline mode"}
+              {!online ? "● Offline mode" : engine === "grok" ? "● Grok is answering" : engine === "local" ? "● Local tutor" : "● System link available"}
             </span>
             <span className="rounded-full px-3 py-1 border" style={{ borderColor: "var(--border-color)", color: "var(--text-secondary)" }}>Calm motion profile</span>
             <span className="rounded-full px-3 py-1 border" style={{ borderColor: "var(--border-color)", color: "var(--text-secondary)" }}>Cited research encouraged</span>
