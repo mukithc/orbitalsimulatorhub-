@@ -3,7 +3,9 @@ import { Link, useRoute } from "wouter";
 import { getPostBySlug, getRecentPosts } from "../data/blogPosts";
 import { BlogContent } from "../components/BlogContent";
 import { getBlogImage, handleImageError } from "../data/blogImages";
+import { SEO_CONFIGS } from "../data/seo-config";
 import { ShareBar } from "../components/ShareBar";
+import { blogPostHref } from "../lib/blogHref";
 
 const SITE_NAME = "Orbital Simulator Hub";
 const SITE_URL = "https://www.orbitalsimulatorhub.com";
@@ -17,9 +19,10 @@ export function BlogPost() {
     if (!post) return;
     const prevTitle = document.title;
     const prevDesc = document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
-    document.title = `${post.title} | ${SITE_NAME}`;
+    const mapped = SEO_CONFIGS[`/blog/${post.slug}`];
+    document.title = mapped?.title ?? `${post.title} | ${SITE_NAME}`;
     const descEl = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
-    if (descEl) descEl.content = post.excerpt;
+    if (descEl) descEl.content = mapped?.description ?? post.excerpt;
 
     // Article/NewsArticle schema for rich results & AI citation
     const isNews = post.category === "nasa-news";
@@ -34,7 +37,7 @@ export function BlogPost() {
       dateModified: post.date,
       author: { "@type": "Organization", name: SITE_NAME },
       publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/og-image.png` } },
-      mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/blog/${post.slug}` },
+      mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${blogPostHref(post.slug)}` },
     };
     let scriptEl = document.getElementById("article-schema") as HTMLScriptElement | null;
     if (!scriptEl) {
@@ -99,7 +102,7 @@ export function BlogPost() {
         )}
 
           <div className="mt-6 pt-6 border-t border-slate-200">
-            <ShareBar path={`/blog/${post.slug}`} title={`${post.title} | Orbital Simulator Hub`} showRedditSubs />
+            <ShareBar path={blogPostHref(post.slug)} title={`${post.title} | Orbital Simulator Hub`} showRedditSubs />
           </div>
         </div>
       </article>
@@ -109,7 +112,7 @@ export function BlogPost() {
           <h2 className="text-lg font-bold text-slate-800 mb-4">More articles</h2>
           <div className="space-y-3">
             {recent.slice(0, 3).map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}`}>
+              <Link key={p.slug} href={blogPostHref(p.slug)}>
                 <a className="block p-3 rounded-lg border border-slate-200 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/5 transition">
                   <h3 className="font-medium text-slate-800">{p.title}</h3>
                   <p className="text-xs text-slate-500 mt-1">{p.excerpt.substring(0, 100)}...</p>

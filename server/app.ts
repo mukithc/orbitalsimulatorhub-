@@ -1,5 +1,5 @@
 /**
- * Shared Express app for local dev (api-only.ts) and Vercel serverless (api/[[...path]].ts).
+ * Shared Express app for local dev (server/_core/index.ts and api-only.ts).
  */
 import "dotenv/config";
 import express from "express";
@@ -26,13 +26,6 @@ export function createApp() {
       createContext: ({ req, res }) => createContext({ req, res }),
     })
   );
-
-  app.get("/create-rule", (_req, res) => {
-    res.status(404).json({
-      error: "Not found",
-      message: "There is no API at /create-rule. Cursor rules are created in .cursor/rules/ as .mdc files.",
-    });
-  });
 
   return app;
 }

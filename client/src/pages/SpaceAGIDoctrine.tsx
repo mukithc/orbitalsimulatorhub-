@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { SpaceAGIDoctrineExpansion } from "../components/expansions/SpaceAGIDoctrineExpansion";
 
 export function SpaceAGIDoctrine() {
   return (
@@ -23,6 +24,8 @@ export function SpaceAGIDoctrine() {
           The framework integrates two-body and J2-perturbed propagation, Hohmann transfers, debris-avoidance Monte Carlo, delayed Markov decision processes, Bayesian belief updates, energy-aware planning, and scientific discovery loops. A unified mission score combines orbit safety, navigation precision, energy stability, discovery rate, and autonomy level.
         </p>
       </section>
+
+      <SpaceAGIDoctrineExpansion />
 
       <section className="rounded-xl border-2 border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-xl font-bold text-slate-800 mb-4">5 Key Breakthroughs</h2>
@@ -66,7 +69,7 @@ export function SpaceAGIDoctrine() {
         <Link href="/research">
           <a className="px-4 py-2 rounded-lg bg-[var(--accent-cyan)]/20 text-slate-800 font-medium hover:bg-[var(--accent-cyan)]/30">Research Hub</a>
         </Link>
-        <Link href="/ai-in-aerospace">
+        <Link href="/ai-in-space">
           <a className="px-4 py-2 rounded-lg bg-[var(--accent-cyan)]/20 text-slate-800 font-medium hover:bg-[var(--accent-cyan)]/30">AI in Aerospace</a>
         </Link>
         <Link href="/simulator">

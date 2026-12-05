@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm run build:client"
   publish = "dist"
@@ -6,6 +8,13 @@
 [build.environment]
   NODE_VERSION = "22.23.4"
 
+# asi-agent previously set Vercel maxDuration = 60.
+# Netlify does not accept a per-function timeout key (it is not in the
+# netlify.toml schema). Every synchronous function, on every plan, stops
+# at 60 seconds. That is the same ceiling, so asi-agent stays synchronous
+# at that platform limit. Background mode can run 15 minutes, but the
+# client gets 202 and the response body is discarded, which this chat
+# handler cannot use.
 [functions]
   node_bundler = "esbuild"
 
@@ -20,6 +29,30 @@
   to = "/.netlify/functions/astrobot-chat"
   status = 200
   force = true
+
+# SEO 301s. Listed before the SPA catch-all so they win.
+# Both slash forms of each old URL. No force: nothing in the publish
+# directory is a file at these paths, so no asset can shadow them.
+
+[[redirects]]
+  from = "/ai-in-aerospace"
+  to = "/ai-in-space/"
+  status = 301
+
+[[redirects]]
+  from = "/ai-in-aerospace/"
+  to = "/ai-in-space/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/leo-vs-meo-vs-geo-complete-comparison-chart"
+  to = "/compare/orbits/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/leo-vs-meo-vs-geo-complete-comparison-chart/"
+  to = "/compare/orbits/"
+  status = 301
 
 [[redirects]]
   from = "/*"
